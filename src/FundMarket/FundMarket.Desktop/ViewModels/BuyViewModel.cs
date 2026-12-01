@@ -26,6 +26,9 @@ public partial class BuyViewModel(IStockService stockService, ILogger<BuyViewMod
     [ObservableProperty]
     private string _searchText = string.Empty;
 
+    [ObservableProperty]
+    private decimal _totalPurchased;
+
     public ICollectionView FilteredBuyOrders
     {
         get
@@ -39,11 +42,13 @@ public partial class BuyViewModel(IStockService stockService, ILogger<BuyViewMod
     {
         _filteredBuyOrders = CreateFilteredView(value);
         OnPropertyChanged(nameof(FilteredBuyOrders));
+        RecalculateTotalPurchased();
     }
 
     partial void OnSearchTextChanged(string value)
     {
         RefreshFilteredView();
+        RecalculateTotalPurchased();
     }
 
     [RelayCommand]
@@ -125,6 +130,7 @@ public partial class BuyViewModel(IStockService stockService, ILogger<BuyViewMod
             }
             await stockService.DeleteBuyAssetOrder(target.Id);
             BuyOrders.Remove(target);
+            RecalculateTotalPurchased();
         }
         catch (Exception e)
         {
@@ -148,6 +154,7 @@ public partial class BuyViewModel(IStockService stockService, ILogger<BuyViewMod
                 target.Qty,
                 target.Price,
                 target.Date);
+            RecalculateTotalPurchased();
         }
         catch (Exception e)
         {
@@ -200,5 +207,13 @@ public partial class BuyViewModel(IStockService stockService, ILogger<BuyViewMod
             }
         }
         view.Refresh();
+    }
+
+    private void RecalculateTotalPurchased()
+    {
+        TotalPurchased = Math.Round(
+            FilteredBuyOrders.Cast<BuyOrder>().Sum(order => order.Qty * order.Price),
+            2,
+            MidpointRounding.ToEven);
     }
 }

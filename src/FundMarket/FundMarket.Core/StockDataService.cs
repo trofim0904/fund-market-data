@@ -183,7 +183,10 @@ public class StockDataService(IUnitOfWork unitOfWork, IAssetReader reader) : ISt
         var sales = unitOfWork.SaleRepository.Get(p => tickerNames.Contains(p.Ticker)).ToList();
         var assets = await reader.GetAssetsAsync(tickers.Select(t => t.Name));
         var assetSummaries = Utilities.CreateAssetSummary(purchases, sales, tickers, assets.ToList());
-        return GetBoughtAssetsAsync(assetSummaries);
+        var result = GetBoughtAssetsAsync(assetSummaries);
+        result.TotalPurchase = Math.Round(purchases.Sum(p => p.Qty * p.Price), 2, MidpointRounding.ToEven);
+        result.TotalSell = Math.Round(sales.Sum(s => s.Qty * s.Price), 2, MidpointRounding.ToEven);
+        return result;
     }
 
     private AssetsSummary GetBoughtAssetsAsync(IEnumerable<AssetSummaryItem> assetSummaries)

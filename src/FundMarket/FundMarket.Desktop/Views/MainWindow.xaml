@@ -239,16 +239,35 @@
                                     </Border>
                                     <TextBlock Text="NEW PURCHASE TRANSACTION" Style="{StaticResource SectionTitle}" />
                                 </StackPanel>
-                                <Border HorizontalAlignment="Right"
-                                        Style="{StaticResource PillBadge}"
-                                        Background="{StaticResource Brush.SuccessTint}"
-                                        BorderBrush="{StaticResource Brush.Success}"
-                                        Visibility="{Binding BuyOrder.Status, Converter={StaticResource StringNotEmptyToVisibility}}">
-                                    <TextBlock Text="{Binding BuyOrder.Status}"
-                                               FontSize="11.5"
-                                               FontWeight="SemiBold"
-                                               Foreground="{StaticResource Brush.Success}" />
-                                </Border>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <Border Style="{StaticResource PillBadge}"
+                                            Background="{StaticResource Brush.InputBackground}"
+                                            BorderBrush="{StaticResource Brush.SurfaceLight}"
+                                            Margin="0,0,8,0">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="ORDER TOTAL "
+                                                       FontSize="10"
+                                                       FontWeight="Bold"
+                                                       Foreground="{StaticResource Brush.TextSecondary}"
+                                                       VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding BuyOrder.Total, StringFormat={}{0:N2}}"
+                                                       FontFamily="Consolas"
+                                                       FontSize="12"
+                                                       FontWeight="Bold"
+                                                       Foreground="{StaticResource Brush.Text}"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource PillBadge}"
+                                            Background="{StaticResource Brush.SuccessTint}"
+                                            BorderBrush="{StaticResource Brush.Success}"
+                                            Visibility="{Binding BuyOrder.Status, Converter={StaticResource StringNotEmptyToVisibility}}">
+                                        <TextBlock Text="{Binding BuyOrder.Status}"
+                                                   FontSize="11.5"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{StaticResource Brush.Success}" />
+                                    </Border>
+                                </StackPanel>
                             </Grid>
                         </Border>
 
@@ -348,12 +367,29 @@
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                                     <TextBlock Text="HISTORY RECORDS" Style="{StaticResource SectionTitle}" Margin="0,0,8,0" />
-                                    <Border Style="{StaticResource CountBadge}">
+                                    <Border Style="{StaticResource CountBadge}" Margin="0,0,12,0">
                                         <TextBlock Text="{Binding BuyOrders.Count}"
                                                    FontFamily="Consolas"
                                                    FontSize="11"
                                                    FontWeight="Bold"
                                                    Foreground="{StaticResource Brush.Text}" />
+                                    </Border>
+                                    <Border Style="{StaticResource PillBadge}"
+                                            Background="{StaticResource Brush.SuccessTint}"
+                                            BorderBrush="{StaticResource Brush.Success}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="TOTAL PURCHASE "
+                                                       FontSize="10"
+                                                       FontWeight="Bold"
+                                                       Foreground="{StaticResource Brush.TextSecondary}"
+                                                       VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding TotalPurchased, StringFormat={}{0:N2}}"
+                                                       FontFamily="Consolas"
+                                                       FontSize="12"
+                                                       FontWeight="Bold"
+                                                       Foreground="{StaticResource Brush.Success}"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
                                     </Border>
                                 </StackPanel>
                                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
@@ -390,19 +426,31 @@
                                                     Binding="{Binding Asset, UpdateSourceTrigger=PropertyChanged}"
                                                     ElementStyle="{StaticResource TickerSymbolCellText}"
                                                     EditingElementStyle="{StaticResource StandardCellEditingTextBox}"
-                                                    Width="1.2*" />
+                                                    Width="1.1*" />
                                 <DataGridTextColumn Header="QTY"
                                                     Binding="{Binding Qty, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:N0}}"
                                                     HeaderStyle="{StaticResource RightAlignedColumnHeader}"
                                                     ElementStyle="{StaticResource MonoNumericCellText}"
                                                     EditingElementStyle="{StaticResource MonoNumericEditingTextBox}"
-                                                    Width="0.9*" />
+                                                    Width="0.75*" />
                                 <DataGridTextColumn Header="PRICE"
                                                     Binding="{Binding Price, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:N2}}"
                                                     HeaderStyle="{StaticResource RightAlignedColumnHeader}"
                                                     ElementStyle="{StaticResource MonoNumericCellText}"
                                                     EditingElementStyle="{StaticResource MonoNumericEditingTextBox}"
-                                                    Width="1*" />
+                                                    Width="0.9*" />
+                                <DataGridTextColumn Header="TOTAL"
+                                                    IsReadOnly="True"
+                                                    Binding="{Binding Total, StringFormat={}{0:N2}}"
+                                                    HeaderStyle="{StaticResource RightAlignedColumnHeader}"
+                                                    Width="1*">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource MonoNumericCellText}">
+                                            <Setter Property="FontWeight" Value="SemiBold" />
+                                            <Setter Property="Foreground" Value="{StaticResource Brush.Success}" />
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
                                 <DataGridTextColumn Header="DATE"
                                                     Binding="{Binding Date, UpdateSourceTrigger=PropertyChanged}"
                                                     HeaderStyle="{StaticResource RightAlignedColumnHeader}"
@@ -472,16 +520,35 @@
                                     </Border>
                                     <TextBlock Text="NEW SALE TRANSACTION" Style="{StaticResource SectionTitle}" />
                                 </StackPanel>
-                                <Border HorizontalAlignment="Right"
-                                        Style="{StaticResource PillBadge}"
-                                        Background="{StaticResource Brush.SuccessTint}"
-                                        BorderBrush="{StaticResource Brush.Success}"
-                                        Visibility="{Binding SellOrder.Status, Converter={StaticResource StringNotEmptyToVisibility}}">
-                                    <TextBlock Text="{Binding SellOrder.Status}"
-                                               FontSize="11.5"
-                                               FontWeight="SemiBold"
-                                               Foreground="{StaticResource Brush.Success}" />
-                                </Border>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <Border Style="{StaticResource PillBadge}"
+                                            Background="{StaticResource Brush.InputBackground}"
+                                            BorderBrush="{StaticResource Brush.SurfaceLight}"
+                                            Margin="0,0,8,0">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="ORDER TOTAL "
+                                                       FontSize="10"
+                                                       FontWeight="Bold"
+                                                       Foreground="{StaticResource Brush.TextSecondary}"
+                                                       VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding SellOrder.Total, StringFormat={}{0:N2}}"
+                                                       FontFamily="Consolas"
+                                                       FontSize="12"
+                                                       FontWeight="Bold"
+                                                       Foreground="{StaticResource Brush.Text}"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Border>
+                                    <Border Style="{StaticResource PillBadge}"
+                                            Background="{StaticResource Brush.SuccessTint}"
+                                            BorderBrush="{StaticResource Brush.Success}"
+                                            Visibility="{Binding SellOrder.Status, Converter={StaticResource StringNotEmptyToVisibility}}">
+                                        <TextBlock Text="{Binding SellOrder.Status}"
+                                                   FontSize="11.5"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{StaticResource Brush.Success}" />
+                                    </Border>
+                                </StackPanel>
                             </Grid>
                         </Border>
 
@@ -581,12 +648,29 @@
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                                     <TextBlock Text="HISTORY RECORDS" Style="{StaticResource SectionTitle}" Margin="0,0,8,0" />
-                                    <Border Style="{StaticResource CountBadge}">
+                                    <Border Style="{StaticResource CountBadge}" Margin="0,0,12,0">
                                         <TextBlock Text="{Binding SellOrders.Count}"
                                                    FontFamily="Consolas"
                                                    FontSize="11"
                                                    FontWeight="Bold"
                                                    Foreground="{StaticResource Brush.Text}" />
+                                    </Border>
+                                    <Border Style="{StaticResource PillBadge}"
+                                            Background="{StaticResource Brush.ErrorTint}"
+                                            BorderBrush="{StaticResource Brush.Error}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <TextBlock Text="TOTAL SELL "
+                                                       FontSize="10"
+                                                       FontWeight="Bold"
+                                                       Foreground="{StaticResource Brush.TextSecondary}"
+                                                       VerticalAlignment="Center" />
+                                            <TextBlock Text="{Binding TotalSold, StringFormat={}{0:N2}}"
+                                                       FontFamily="Consolas"
+                                                       FontSize="12"
+                                                       FontWeight="Bold"
+                                                       Foreground="{StaticResource Brush.Error}"
+                                                       VerticalAlignment="Center" />
+                                        </StackPanel>
                                     </Border>
                                 </StackPanel>
                                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
@@ -623,19 +707,31 @@
                                                     Binding="{Binding Asset, UpdateSourceTrigger=PropertyChanged}"
                                                     ElementStyle="{StaticResource TickerSymbolCellText}"
                                                     EditingElementStyle="{StaticResource StandardCellEditingTextBox}"
-                                                    Width="1.2*" />
+                                                    Width="1.1*" />
                                 <DataGridTextColumn Header="QTY"
                                                     Binding="{Binding Qty, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:N0}}"
                                                     HeaderStyle="{StaticResource RightAlignedColumnHeader}"
                                                     ElementStyle="{StaticResource MonoNumericCellText}"
                                                     EditingElementStyle="{StaticResource MonoNumericEditingTextBox}"
-                                                    Width="0.9*" />
+                                                    Width="0.75*" />
                                 <DataGridTextColumn Header="PRICE"
                                                     Binding="{Binding Price, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:N2}}"
                                                     HeaderStyle="{StaticResource RightAlignedColumnHeader}"
                                                     ElementStyle="{StaticResource MonoNumericCellText}"
                                                     EditingElementStyle="{StaticResource MonoNumericEditingTextBox}"
-                                                    Width="1*" />
+                                                    Width="0.9*" />
+                                <DataGridTextColumn Header="TOTAL"
+                                                    IsReadOnly="True"
+                                                    Binding="{Binding Total, StringFormat={}{0:N2}}"
+                                                    HeaderStyle="{StaticResource RightAlignedColumnHeader}"
+                                                    Width="1*">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource MonoNumericCellText}">
+                                            <Setter Property="FontWeight" Value="SemiBold" />
+                                            <Setter Property="Foreground" Value="{StaticResource Brush.Error}" />
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
                                 <DataGridTextColumn Header="DATE"
                                                     Binding="{Binding Date, UpdateSourceTrigger=PropertyChanged}"
                                                     HeaderStyle="{StaticResource RightAlignedColumnHeader}"
@@ -680,34 +776,70 @@
                 </Grid.RowDefinitions>
 
                 <!-- KPI Summary Strip -->
-                <UniformGrid Grid.Row="0" Columns="4" Margin="0,0,0,10">
+                <UniformGrid Grid.Row="0" Columns="6" Margin="0,0,0,10">
                     <!-- Total Value -->
-                    <Border Style="{StaticResource MarketPanel}" Margin="0,0,10,0">
+                    <Border Style="{StaticResource MarketPanel}" Margin="0,0,8,0">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="2" />
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
                             <Border Grid.Row="0" Background="{StaticResource Brush.Primary}" />
-                            <StackPanel Grid.Row="1" Margin="12,10">
+                            <StackPanel Grid.Row="1" Margin="11,9">
                                 <TextBlock Text="TOTAL VALUE" Style="{StaticResource KpiLabel}" />
                                 <TextBlock Style="{StaticResource KpiValue}"
+                                           FontSize="18"
                                            Text="{Binding AssetSummary.TotalValue, StringFormat={}{0:N2}, TargetNullValue=—}" />
                             </StackPanel>
                         </Grid>
                     </Border>
 
+                    <!-- Total Purchase -->
+                    <Border Style="{StaticResource MarketPanel}" Margin="0,0,8,0">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="2" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <Border Grid.Row="0" Background="{StaticResource Brush.Success}" />
+                            <StackPanel Grid.Row="1" Margin="11,9">
+                                <TextBlock Text="TOTAL PURCHASE" Style="{StaticResource KpiLabel}" />
+                                <TextBlock Style="{StaticResource KpiValue}"
+                                           FontSize="18"
+                                           Text="{Binding AssetSummary.TotalPurchase, StringFormat={}{0:N2}, TargetNullValue=—}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Total Sell -->
+                    <Border Style="{StaticResource MarketPanel}" Margin="0,0,8,0">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="2" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <Border Grid.Row="0" Background="{StaticResource Brush.Error}" />
+                            <StackPanel Grid.Row="1" Margin="11,9">
+                                <TextBlock Text="TOTAL SELL" Style="{StaticResource KpiLabel}" />
+                                <TextBlock Style="{StaticResource KpiValue}"
+                                           FontSize="18"
+                                           Text="{Binding AssetSummary.TotalSell, StringFormat={}{0:N2}, TargetNullValue=—}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
                     <!-- Total PnL -->
-                    <Border Style="{StaticResource MarketPanel}" Margin="0,0,10,0">
+                    <Border Style="{StaticResource MarketPanel}" Margin="0,0,8,0">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="2" />
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
                             <Border Grid.Row="0" Background="{Binding AssetSummary.TotalPnL, Converter={StaticResource SignToBrushConverter}}" />
-                            <StackPanel Grid.Row="1" Margin="12,10">
+                            <StackPanel Grid.Row="1" Margin="11,9">
                                 <TextBlock Text="TOTAL PNL" Style="{StaticResource KpiLabel}" />
                                 <TextBlock Style="{StaticResource KpiValue}"
+                                           FontSize="18"
                                            Text="{Binding AssetSummary.TotalPnL, StringFormat={}{0:+#,##0.00;-#,##0.00;0.00}, TargetNullValue=—}"
                                            Foreground="{Binding AssetSummary.TotalPnL, Converter={StaticResource SignToBrushConverter}}" />
                             </StackPanel>
@@ -715,16 +847,17 @@
                     </Border>
 
                     <!-- Best Asset -->
-                    <Border Style="{StaticResource MarketPanel}" Margin="0,0,10,0">
+                    <Border Style="{StaticResource MarketPanel}" Margin="0,0,8,0">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="2" />
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
                             <Border Grid.Row="0" Background="{StaticResource Brush.Success}" />
-                            <StackPanel Grid.Row="1" Margin="12,10">
+                            <StackPanel Grid.Row="1" Margin="11,9">
                                 <TextBlock Text="BEST ASSET" Style="{StaticResource KpiLabel}" />
                                 <TextBlock Style="{StaticResource KpiValue}"
+                                           FontSize="18"
                                            FontFamily="Segoe UI"
                                            Foreground="{StaticResource Brush.Success}"
                                            Text="{Binding AssetSummary.BestAsset, TargetNullValue=—}" />
@@ -740,9 +873,10 @@
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
                             <Border Grid.Row="0" Background="{StaticResource Brush.Error}" />
-                            <StackPanel Grid.Row="1" Margin="12,10">
+                            <StackPanel Grid.Row="1" Margin="11,9">
                                 <TextBlock Text="WORST ASSET" Style="{StaticResource KpiLabel}" />
                                 <TextBlock Style="{StaticResource KpiValue}"
+                                           FontSize="18"
                                            FontFamily="Segoe UI"
                                            Foreground="{StaticResource Brush.Error}"
                                            Text="{Binding AssetSummary.WorstAsset, TargetNullValue=—}" />
