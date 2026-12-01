@@ -59,4 +59,12 @@
     <SolidColorBrush x:Key="Brush.Divider" Color="{StaticResource Color.Divider}" />
     <SolidColorBrush x:Key="Brush.Overlay" Color="{StaticResource Color.Overlay}" />
 
+    <!-- Derived Translucent Tints (from existing palette) -->
+    <SolidColorBrush x:Key="Brush.PrimaryTint" Color="{StaticResource Color.Primary}" Opacity="0.22" />
+    <SolidColorBrush x:Key="Brush.SurfaceLightTint" Color="{StaticResource Color.SurfaceLight}" Opacity="0.35" />
+    <SolidColorBrush x:Key="Brush.SurfaceSubtle" Color="{StaticResource Color.Background}" Opacity="0.45" />
+    <SolidColorBrush x:Key="Brush.SuccessTint" Color="{StaticResource Color.Success}" Opacity="0.16" />
+    <SolidColorBrush x:Key="Brush.ErrorTint" Color="{StaticResource Color.Error}" Opacity="0.16" />
+    <SolidColorBrush x:Key="Brush.WarningTint" Color="{StaticResource Color.Warning}" Opacity="0.16" />
+
 </ResourceDictionary>

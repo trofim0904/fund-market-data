@@ -1,7 +1,9 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.Net;
 using System.Net.Http;
 using System.Windows;
+using System.Windows.Data;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FundMarket.Core;
@@ -19,12 +21,16 @@ public partial class RecommendationsViewModel(
     : BaseViewModel(logger)
 {
     private bool _aiSettingsLoaded;
+    private ICollectionView? _filteredRecommendations;
 
     [ObservableProperty]
     private decimal _amountToInvest = decimal.Zero;
 
     [ObservableProperty]
     private ObservableCollection<Recommendation> _recommendations = [];
+
+    [ObservableProperty]
+    private string _searchText = string.Empty;
 
     [ObservableProperty]
     private ObservableCollection<RecommendationType> _recommendationTypes = new(Enum.GetValues<RecommendationType>());
@@ -41,6 +47,32 @@ public partial class RecommendationsViewModel(
     private bool _isBusy;
 
     public bool IsNotBusy => !IsBusy;
+
+    public ICollectionView FilteredRecommendations
+    {
+        get
+        {
+            _filteredRecommendations ??= CreateFilteredView(Recommendations);
+            return _filteredRecommendations;
+        }
+    }
+
+    partial void OnRecommendationsChanged(ObservableCollection<Recommendation> value)
+    {
+        _filteredRecommendations = CreateFilteredView(value);
+        OnPropertyChanged(nameof(FilteredRecommendations));
+    }
+
+    partial void OnSearchTextChanged(string value)
+    {
+        FilteredRecommendations.Refresh();
+    }
+
+    [RelayCommand]
+    private void ClearSearch()
+    {
+        SearchText = string.Empty;
+    }
 
     [RelayCommand(CanExecute = nameof(IsNotBusy))]
     private async Task RecommendAssetsAsync()
@@ -104,5 +136,25 @@ public partial class RecommendationsViewModel(
             Action = assetRecommendation.Action,
             RiskPercent = assetRecommendation.RiskPercent
         });
+    }
+
+    private ICollectionView CreateFilteredView(ObservableCollection<Recommendation> source)
+    {
+        var view = CollectionViewSource.GetDefaultView(source);
+        view.Filter = FilterRecommendation;
+        return view;
+    }
+
+    private bool FilterRecommendation(object item)
+    {
+        if (string.IsNullOrWhiteSpace(SearchText))
+        {
+            return true;
+        }
+        var query = SearchText.Trim();
+        return item is Recommendation rec &&
+               (rec.Ticker.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                rec.Action.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+                rec.Reason.Contains(query, StringComparison.OrdinalIgnoreCase));
     }
 }

@@ -1,6 +1,8 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.IO;
 using System.Text;
+using System.Windows.Data;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FundMarket.Core;
@@ -15,8 +17,13 @@ public partial class TickersViewModel(IStockService stockService,
     TickerCsvExporter tickerCsvExporter, ILogger<TickersViewModel> logger) 
     : BaseViewModel(logger)
 {
+    private ICollectionView? _filteredTickers;
+
     [ObservableProperty] 
     private string _newTicker = string.Empty;
+
+    [ObservableProperty]
+    private string _searchText = string.Empty;
 
     [ObservableProperty] 
     private ObservableCollection<Ticker> _tickers = [];
@@ -32,6 +39,32 @@ public partial class TickersViewModel(IStockService stockService,
 
     [ObservableProperty] 
     private Ticker? _selectedTicker;
+
+    public ICollectionView FilteredTickers
+    {
+        get
+        {
+            _filteredTickers ??= CreateFilteredView(Tickers);
+            return _filteredTickers;
+        }
+    }
+
+    partial void OnTickersChanged(ObservableCollection<Ticker> value)
+    {
+        _filteredTickers = CreateFilteredView(value);
+        OnPropertyChanged(nameof(FilteredTickers));
+    }
+
+    partial void OnSearchTextChanged(string value)
+    {
+        RefreshFilteredView();
+    }
+
+    [RelayCommand]
+    private void ClearSearch()
+    {
+        SearchText = string.Empty;
+    }
 
     [RelayCommand]
     public async Task ReloadTickersAsync()
@@ -173,5 +206,38 @@ public partial class TickersViewModel(IStockService stockService,
         }
         Tickers = new ObservableCollection<Ticker>(mappedTickers);
         UpdateTickerSummaries();
+    }
+
+    private ICollectionView CreateFilteredView(ObservableCollection<Ticker> source)
+    {
+        var view = CollectionViewSource.GetDefaultView(source);
+        view.Filter = FilterTicker;
+        return view;
+    }
+
+    private bool FilterTicker(object item)
+    {
+        if (string.IsNullOrWhiteSpace(SearchText))
+        {
+            return true;
+        }
+        return item is Ticker ticker && ticker.Name.Contains(SearchText.Trim(), StringComparison.OrdinalIgnoreCase);
+    }
+
+    private void RefreshFilteredView()
+    {
+        var view = FilteredTickers;
+        if (view is IEditableCollectionView editableView)
+        {
+            if (editableView.IsEditingItem)
+            {
+                editableView.CommitEdit();
+            }
+            if (editableView.IsAddingNew)
+            {
+                editableView.CommitNew();
+            }
+        }
+        view.Refresh();
     }
 }

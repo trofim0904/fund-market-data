@@ -1,4 +1,6 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Windows.Data;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FundMarket.Core;
@@ -10,6 +12,8 @@ namespace FundMarket.Desktop.ViewModels;
 
 public partial class SellViewModel(IStockService stockService, ILogger<SellViewModel> logger) : BaseViewModel(logger)
 {
+    private ICollectionView? _filteredSellOrders;
+
     [ObservableProperty]
     private SellOrder _sellOrder = new();
 
@@ -18,6 +22,48 @@ public partial class SellViewModel(IStockService stockService, ILogger<SellViewM
 
     [ObservableProperty]
     private ObservableCollection<SellOrder> _sellOrders = [];
+
+    [ObservableProperty]
+    private string _searchText = string.Empty;
+
+    public ICollectionView FilteredSellOrders
+    {
+        get
+        {
+            _filteredSellOrders ??= CreateFilteredView(SellOrders);
+            return _filteredSellOrders;
+        }
+    }
+
+    partial void OnSellOrdersChanged(ObservableCollection<SellOrder> value)
+    {
+        _filteredSellOrders = CreateFilteredView(value);
+        OnPropertyChanged(nameof(FilteredSellOrders));
+    }
+
+    partial void OnSearchTextChanged(string value)
+    {
+        RefreshFilteredView();
+    }
+
+    [RelayCommand]
+    private void ClearSearch()
+    {
+        SearchText = string.Empty;
+    }
+
+    [RelayCommand]
+    private async Task ReloadSellOrdersAsync()
+    {
+        try
+        {
+            await InitializeAsync();
+        }
+        catch (Exception e)
+        {
+            HandleError(e);
+        }
+    }
 
     [RelayCommand]
     private async Task SellAssetAsync()
@@ -121,5 +167,38 @@ public partial class SellViewModel(IStockService stockService, ILogger<SellViewM
         {
             Id = b.Id, Asset = b.Ticker!, Date = b.Date, Qty = b.Qty, Price = b.Price
         });
+    }
+
+    private ICollectionView CreateFilteredView(ObservableCollection<SellOrder> source)
+    {
+        var view = CollectionViewSource.GetDefaultView(source);
+        view.Filter = FilterSellOrder;
+        return view;
+    }
+
+    private bool FilterSellOrder(object item)
+    {
+        if (string.IsNullOrWhiteSpace(SearchText))
+        {
+            return true;
+        }
+        return item is SellOrder order && order.Asset.Contains(SearchText.Trim(), StringComparison.OrdinalIgnoreCase);
+    }
+
+    private void RefreshFilteredView()
+    {
+        var view = FilteredSellOrders;
+        if (view is IEditableCollectionView editableView)
+        {
+            if (editableView.IsEditingItem)
+            {
+                editableView.CommitEdit();
+            }
+            if (editableView.IsAddingNew)
+            {
+                editableView.CommitNew();
+            }
+        }
+        view.Refresh();
     }
 }

@@ -5,615 +5,1304 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:helpers="clr-namespace:FundMarket.Desktop.Helpers"
         Title="Stock Market Dashboard"
-        Height="600" Width="900"
+        Height="740"
+        Width="1180"
+        MinHeight="620"
+        MinWidth="960"
+        WindowStartupLocation="CenterScreen"
         Icon="/Assets/icon.ico"
         mc:Ignorable="d"
         Background="{StaticResource Brush.Background}">
-    
-    <Grid Margin="16">
-        <TabControl>
-            <TabItem Header="Tickers">
-                <Grid Margin="16" DataContext="{Binding TickersViewModel}">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
-                    <!--  Top bar -->
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,16">
-                        <TextBox Width="200" 
-                                 Margin="0,0,8,0"
-                                 Text="{Binding NewTicker, UpdateSourceTrigger=PropertyChanged}"/>
-                        <Button Content="Add Ticker"
-                                Command="{Binding AddTickerCommand}"
-                                Margin="0,0,8,0"/>
-                        <Button Content="Save Selected"
-                                Command="{Binding SaveTickerCommand}"
-                                Margin="0,0,8,0"/>
-                        <Button Content="Save All"
-                                Command="{Binding SaveAllTickersCommand}"
-                                Margin="0,0,8,0"/>
-                        <Button Content="Delete Selected"
-                                Background="{StaticResource Brush.Error}"
-                                Command="{Binding DeleteTickerCommand}"/>
-                    </StackPanel>
-                    <StackPanel Grid.Row="1"
-                                Orientation="Horizontal"
-                                HorizontalAlignment="Left"
-                                Margin="0,0,0,12">
-                        <Button Content="↻" 
-                                Command="{Binding ReloadTickersCommand}"
-                                Padding="4,2"
-                                Width="32"
-                                Height="32"
-                                Margin="0,0,10,0"
-                                ToolTip="Reload Tickers"/>
-                        <Button Content="CSV"
-                                Command="{Binding ExportTickersAsCsvCommand}"
-                                Padding="4,2"
-                                Width="32"
-                                Height="32"
-                                Margin="0,0,10,0"
-                                ToolTip="Export tickers as CSV"/>
-                    </StackPanel>
-                    <!--  Data grid -->
-                    <Border Grid.Row="2" 
-                            BorderBrush="{StaticResource Brush.Border}" 
-                            Background="{StaticResource Brush.Surface}">
-                        <DataGrid ItemsSource="{Binding Tickers}"
+
+    <TabControl>
+        <!-- ==================== 1. TICKERS ==================== -->
+        <TabItem Header="Tickers">
+            <Grid DataContext="{Binding TickersViewModel}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- Top Row: KPI Summary Cards + Add Ticker Form Card -->
+                <Grid Grid.Row="0" Margin="0,0,0,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- KPI: Total Percent -->
+                    <Border Grid.Column="0" Style="{StaticResource KpiCard}" MinWidth="185">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="4" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0"
+                                    CornerRadius="2"
+                                    Margin="0,2,0,2"
+                                    Background="{Binding TotalNotIgnoredPercent, Converter={StaticResource AllocationPercentToBrushConverter}}" />
+                            <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                                <TextBlock Text="TOTAL PERCENT" Style="{StaticResource KpiLabel}" />
+                                <TextBlock Style="{StaticResource KpiValue}"
+                                           Text="{Binding TotalNotIgnoredPercent, StringFormat={}{0:N2}%}"
+                                           Foreground="{Binding TotalNotIgnoredPercent, Converter={StaticResource AllocationPercentToBrushConverter}}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- KPI: Total Tickers -->
+                    <Border Grid.Column="2" Style="{StaticResource KpiCard}" MinWidth="175">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="4" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0"
+                                    CornerRadius="2"
+                                    Margin="0,2,0,2"
+                                    Background="{StaticResource Brush.Primary}" />
+                            <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                                <TextBlock Text="TOTAL TICKERS" Style="{StaticResource KpiLabel}" />
+                                <TextBlock Style="{StaticResource KpiValue}"
+                                           Text="{Binding TotalNotIgnoredTickers}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Add Ticker Card -->
+                    <Border Grid.Column="4" Style="{StaticResource KpiCard}">
+                        <Grid VerticalAlignment="Center">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <TextBlock Grid.Row="0" Text="ADD NEW TICKER" Style="{StaticResource KpiLabel}" Margin="0,0,0,6" />
+                            <Grid Grid.Row="1">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="8" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox Grid.Column="0"
+                                         Tag="Enter symbol (e.g. AAPL, MSFT)..."
+                                         Text="{Binding NewTicker, UpdateSourceTrigger=PropertyChanged}" />
+                                <Button Grid.Column="2"
+                                        Content="Add Ticker"
+                                        Command="{Binding AddTickerCommand}" />
+                            </Grid>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- Tickers Listing Card -->
+                <Border Grid.Row="1" Style="{StaticResource TableCard}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Toolbar Strip -->
+                        <Border Grid.Row="0"
+                                Background="{StaticResource Brush.Surface}"
+                                BorderBrush="{StaticResource Brush.Border}"
+                                BorderThickness="0,0,0,1"
+                                Padding="14,10">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <!-- Left: Search + Reload + CSV -->
+                                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Grid Width="210" Margin="0,0,8,0">
+                                        <TextBox Tag="Filter by ticker..."
+                                                 Padding="10,0,28,0"
+                                                 Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+                                        <Button Content="×"
+                                                Style="{StaticResource ClearInputButton}"
+                                                HorizontalAlignment="Right"
+                                                VerticalAlignment="Center"
+                                                Margin="0,0,6,0"
+                                                Command="{Binding ClearSearchCommand}"
+                                                Visibility="{Binding SearchText, Converter={StaticResource StringNotEmptyToVisibility}}"
+                                                ToolTip="Clear filter" />
+                                    </Grid>
+                                    <Button Content="↻"
+                                            Style="{StaticResource IconSecondaryButton}"
+                                            Command="{Binding ReloadTickersCommand}"
+                                            Margin="0,0,8,0"
+                                            ToolTip="Reload Tickers" />
+                                    <Button Content="CSV"
+                                            Style="{StaticResource SecondaryButton}"
+                                            Command="{Binding ExportTickersAsCsvCommand}"
+                                            ToolTip="Export tickers as CSV" />
+                                </StackPanel>
+
+                                <!-- Right: Row Actions -->
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button Content="Save Selected"
+                                            Style="{StaticResource SecondaryButton}"
+                                            Command="{Binding SaveTickerCommand}"
+                                            Margin="0,0,8,0" />
+                                    <Button Content="Save All"
+                                            Style="{StaticResource SecondaryButton}"
+                                            Command="{Binding SaveAllTickersCommand}"
+                                            Margin="0,0,8,0" />
+                                    <Button Content="Delete Selected"
+                                            Style="{StaticResource DangerOutlineButton}"
+                                            Command="{Binding DeleteTickerCommand}" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- DataGrid -->
+                        <DataGrid Grid.Row="1"
+                                  ItemsSource="{Binding FilteredTickers}"
                                   SelectedItem="{Binding SelectedTicker}"
                                   AutoGenerateColumns="False"
                                   CanUserAddRows="False"
                                   CanUserDeleteRows="False">
-
-                            <!-- Columns (excluding ExpectedPercent & Tier) -->
                             <DataGrid.Columns>
-
-                                <!-- Name -->
-                                <DataGridTextColumn Header="Name"
+                                <DataGridTextColumn Header="TICKER"
                                                     Binding="{Binding Name, UpdateSourceTrigger=PropertyChanged}"
-                                                    Width="Auto" />
-
-                                <!-- Is Ignored -->
-                                <DataGridCheckBoxColumn Header="Is Ignored"
-                                                        Binding="{Binding IsIgnored}"
-                                                        Width="Auto" />
-
-                                <!-- Expected Percent -->
-                                <DataGridTextColumn Header="Expected Percent"
-                                                    Binding="{Binding ExpectedPercent,
-                                                    UpdateSourceTrigger=PropertyChanged,
-                                                    StringFormat={}{0:N2}}"
-                                                    Width="Auto" />
-
-                                <!-- Current Price -->
-                                <DataGridTextColumn Header="Current Price"
+                                                    ElementStyle="{StaticResource TickerSymbolCellText}"
+                                                    EditingElementStyle="{StaticResource StandardCellEditingTextBox}"
+                                                    Width="1.4*" />
+                                <DataGridCheckBoxColumn Header="IGNORED"
+                                                        Binding="{Binding IsIgnored, UpdateSourceTrigger=PropertyChanged}"
+                                                        HeaderStyle="{StaticResource CenterAlignedColumnHeader}"
+                                                        ElementStyle="{StaticResource CenteredCellCheckBox}"
+                                                        EditingElementStyle="{StaticResource CenteredCellCheckBox}"
+                                                        Width="110" />
+                                <DataGridTextColumn Header="EXPECTED %"
+                                                    Binding="{Binding ExpectedPercent, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:N2}}"
+                                                    HeaderStyle="{StaticResource RightAlignedColumnHeader}"
+                                                    ElementStyle="{StaticResource MonoNumericCellText}"
+                                                    EditingElementStyle="{StaticResource MonoNumericEditingTextBox}"
+                                                    Width="1*" />
+                                <DataGridTextColumn Header="CURRENT PRICE"
                                                     IsReadOnly="True"
                                                     Binding="{Binding CurrentPrice, StringFormat={}{0:N2}}"
-                                                    Width="*" />
-
+                                                    HeaderStyle="{StaticResource RightAlignedColumnHeader}"
+                                                    ElementStyle="{StaticResource MonoNumericCellText}"
+                                                    Width="1*" />
                             </DataGrid.Columns>
                         </DataGrid>
+                    </Grid>
+                </Border>
+            </Grid>
+        </TabItem>
+
+        <!-- ==================== 2. PURCHASES ==================== -->
+        <TabItem Header="Purchases">
+            <Grid DataContext="{Binding BuyViewModel}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- Card 1: New Purchase Transaction Form -->
+                <Border Grid.Row="0" Style="{StaticResource SurfaceCard}" Margin="0,0,0,14">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Card Header -->
+                        <Grid Grid.Row="0" Margin="0,0,0,14">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border Style="{StaticResource PillBadge}"
+                                        Background="{StaticResource Brush.SuccessTint}"
+                                        BorderBrush="{StaticResource Brush.Success}"
+                                        Margin="0,0,10,0">
+                                    <TextBlock Text="BUY"
+                                               FontSize="10.5"
+                                               FontWeight="Bold"
+                                               Foreground="{StaticResource Brush.Success}" />
+                                </Border>
+                                <TextBlock Text="New Purchase Transaction" Style="{StaticResource SectionTitle}" />
+                            </StackPanel>
+                            <Border HorizontalAlignment="Right"
+                                    Style="{StaticResource PillBadge}"
+                                    Background="{StaticResource Brush.SuccessTint}"
+                                    BorderBrush="{StaticResource Brush.Success}"
+                                    Visibility="{Binding BuyOrder.Status, Converter={StaticResource StringNotEmptyToVisibility}}">
+                                <TextBlock Text="{Binding BuyOrder.Status}"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource Brush.Success}" />
+                            </Border>
+                        </Grid>
+
+                        <!-- Form Inputs -->
+                        <Grid Grid.Row="1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1.4*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="0.8*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="1.3*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="1.1*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <!-- Labels -->
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="ASSET" Style="{StaticResource FieldLabel}" />
+                            <TextBlock Grid.Row="0" Grid.Column="2" Text="QUANTITY" Style="{StaticResource FieldLabel}" />
+                            <TextBlock Grid.Row="0" Grid.Column="4" Text="UNIT PRICE" Style="{StaticResource FieldLabel}" />
+                            <TextBlock Grid.Row="0" Grid.Column="6" Text="DATE" Style="{StaticResource FieldLabel}" />
+
+                            <!-- Asset Selector + Reload -->
+                            <Grid Grid.Row="1" Grid.Column="0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="6" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ComboBox Grid.Column="0"
+                                          ItemsSource="{Binding DataContext.TickersViewModel.ActiveTickers, RelativeSource={RelativeSource AncestorType=TabControl}}"
+                                          DisplayMemberPath="Name"
+                                          SelectedValuePath="Name"
+                                          SelectedValue="{Binding BuyOrder.Asset, UpdateSourceTrigger=PropertyChanged}" />
+                                <Button Grid.Column="2"
+                                        Content="↻"
+                                        Style="{StaticResource IconSecondaryButton}"
+                                        Command="{Binding DataContext.TickersViewModel.ReloadTickersCommand, RelativeSource={RelativeSource AncestorType=TabControl}}"
+                                        ToolTip="Reload Tickers" />
+                            </Grid>
+
+                            <!-- Qty -->
+                            <TextBox Grid.Row="1" Grid.Column="2"
+                                     Style="{StaticResource NumericTextBox}"
+                                     Text="{Binding BuyOrder.Qty, UpdateSourceTrigger=PropertyChanged}" />
+
+                            <!-- Price + Current -->
+                            <Grid Grid.Row="1" Grid.Column="4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="6" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox Grid.Column="0"
+                                         Style="{StaticResource NumericTextBox}"
+                                         Text="{Binding BuyOrder.Price, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:N2}}" />
+                                <Button Grid.Column="2"
+                                        Content="Current"
+                                        Style="{StaticResource SecondaryButton}"
+                                        Command="{Binding SetBuyOrderPriceAsCurrentCommand}"
+                                        ToolTip="Set current market price" />
+                            </Grid>
+
+                            <!-- Date -->
+                            <DatePicker Grid.Row="1" Grid.Column="6"
+                                        SelectedDate="{Binding BuyOrder.Date, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                            <!-- Buy Submit -->
+                            <Button Grid.Row="1" Grid.Column="8"
+                                    Content="Buy"
+                                    MinWidth="96"
+                                    Style="{StaticResource SuccessButton}"
+                                    Command="{Binding BuyAssetCommand}" />
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <!-- Card 2: Purchase History Table -->
+                <Border Grid.Row="1" Style="{StaticResource TableCard}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <!-- History Toolbar -->
+                        <Border Grid.Row="0"
+                                Background="{StaticResource Brush.Surface}"
+                                BorderBrush="{StaticResource Brush.Border}"
+                                BorderThickness="0,0,0,1"
+                                Padding="14,10">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="History Records" Style="{StaticResource SectionTitle}" Margin="0,0,10,0" />
+                                    <Border Style="{StaticResource CountBadge}">
+                                        <TextBlock Text="{Binding BuyOrders.Count}"
+                                                   FontFamily="Consolas"
+                                                   FontSize="11.5"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{StaticResource Brush.Text}" />
+                                    </Border>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Grid Width="210" Margin="0,0,8,0">
+                                        <TextBox Tag="Filter by asset..."
+                                                 Padding="10,0,28,0"
+                                                 Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+                                        <Button Content="×"
+                                                Style="{StaticResource ClearInputButton}"
+                                                HorizontalAlignment="Right"
+                                                VerticalAlignment="Center"
+                                                Margin="0,0,6,0"
+                                                Command="{Binding ClearSearchCommand}"
+                                                Visibility="{Binding SearchText, Converter={StaticResource StringNotEmptyToVisibility}}"
+                                                ToolTip="Clear filter" />
+                                    </Grid>
+                                    <Button Content="↻"
+                                            Style="{StaticResource IconSecondaryButton}"
+                                            Command="{Binding ReloadBuyOrdersCommand}"
+                                            ToolTip="Reload Purchase History" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- History DataGrid -->
+                        <DataGrid Grid.Row="1"
+                                  ItemsSource="{Binding FilteredBuyOrders}"
+                                  SelectedItem="{Binding SelectedHistoricalBuyOrder}"
+                                  AutoGenerateColumns="False"
+                                  CanUserAddRows="False"
+                                  CanUserDeleteRows="False">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="ASSET"
+                                                    Binding="{Binding Asset, UpdateSourceTrigger=PropertyChanged}"
+                                                    ElementStyle="{StaticResource TickerSymbolCellText}"
+                                                    EditingElementStyle="{StaticResource StandardCellEditingTextBox}"
+                                                    Width="1.2*" />
+                                <DataGridTextColumn Header="QTY"
+                                                    Binding="{Binding Qty, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:N0}}"
+                                                    HeaderStyle="{StaticResource RightAlignedColumnHeader}"
+                                                    ElementStyle="{StaticResource MonoNumericCellText}"
+                                                    EditingElementStyle="{StaticResource MonoNumericEditingTextBox}"
+                                                    Width="0.9*" />
+                                <DataGridTextColumn Header="PRICE"
+                                                    Binding="{Binding Price, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:N2}}"
+                                                    HeaderStyle="{StaticResource RightAlignedColumnHeader}"
+                                                    ElementStyle="{StaticResource MonoNumericCellText}"
+                                                    EditingElementStyle="{StaticResource MonoNumericEditingTextBox}"
+                                                    Width="1*" />
+                                <DataGridTextColumn Header="DATE"
+                                                    Binding="{Binding Date, UpdateSourceTrigger=PropertyChanged}"
+                                                    HeaderStyle="{StaticResource RightAlignedColumnHeader}"
+                                                    ElementStyle="{StaticResource MonoNumericMutedCellText}"
+                                                    EditingElementStyle="{StaticResource MonoNumericEditingTextBox}"
+                                                    Width="1.3*" />
+                                <DataGridTemplateColumn Header="ACTIONS"
+                                                        HeaderStyle="{StaticResource RightAlignedColumnHeader}"
+                                                        Width="Auto"
+                                                        MinWidth="156">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                                <!-- ReSharper disable once Xaml.BindingWithContextNotResolved -->
+                                                <Button Content="Save"
+                                                        Style="{StaticResource InlineSecondaryButton}"
+                                                        Margin="0,0,6,0"
+                                                        Command="{Binding DataContext.SaveHistoricalBuyOrderCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                        CommandParameter="{Binding}" />
+                                                <!-- ReSharper disable once Xaml.BindingWithContextNotResolved -->
+                                                <Button Content="Delete"
+                                                        Style="{StaticResource InlineDangerButton}"
+                                                        Command="{Binding DataContext.DeleteHistoricalBuyOrderCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                        CommandParameter="{Binding}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </Border>
+            </Grid>
+        </TabItem>
+
+        <!-- ==================== 3. SALES ==================== -->
+        <TabItem Header="Sales">
+            <Grid DataContext="{Binding SellViewModel}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- Card 1: New Sale Transaction Form -->
+                <Border Grid.Row="0" Style="{StaticResource SurfaceCard}" Margin="0,0,0,14">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Card Header -->
+                        <Grid Grid.Row="0" Margin="0,0,0,14">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border Style="{StaticResource PillBadge}"
+                                        Background="{StaticResource Brush.ErrorTint}"
+                                        BorderBrush="{StaticResource Brush.Error}"
+                                        Margin="0,0,10,0">
+                                    <TextBlock Text="SELL"
+                                               FontSize="10.5"
+                                               FontWeight="Bold"
+                                               Foreground="{StaticResource Brush.Error}" />
+                                </Border>
+                                <TextBlock Text="New Sale Transaction" Style="{StaticResource SectionTitle}" />
+                            </StackPanel>
+                            <Border HorizontalAlignment="Right"
+                                    Style="{StaticResource PillBadge}"
+                                    Background="{StaticResource Brush.SuccessTint}"
+                                    BorderBrush="{StaticResource Brush.Success}"
+                                    Visibility="{Binding SellOrder.Status, Converter={StaticResource StringNotEmptyToVisibility}}">
+                                <TextBlock Text="{Binding SellOrder.Status}"
+                                           FontSize="12"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource Brush.Success}" />
+                            </Border>
+                        </Grid>
+
+                        <!-- Form Inputs -->
+                        <Grid Grid.Row="1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="1.4*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="0.8*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="1.3*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="1.1*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <!-- Labels -->
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="ASSET" Style="{StaticResource FieldLabel}" />
+                            <TextBlock Grid.Row="0" Grid.Column="2" Text="QUANTITY" Style="{StaticResource FieldLabel}" />
+                            <TextBlock Grid.Row="0" Grid.Column="4" Text="UNIT PRICE" Style="{StaticResource FieldLabel}" />
+                            <TextBlock Grid.Row="0" Grid.Column="6" Text="DATE" Style="{StaticResource FieldLabel}" />
+
+                            <!-- Asset Selector + Reload -->
+                            <Grid Grid.Row="1" Grid.Column="0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="6" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <ComboBox Grid.Column="0"
+                                          ItemsSource="{Binding DataContext.TickersViewModel.ActiveTickers, RelativeSource={RelativeSource AncestorType=TabControl}}"
+                                          DisplayMemberPath="Name"
+                                          SelectedValuePath="Name"
+                                          SelectedValue="{Binding SellOrder.Asset, UpdateSourceTrigger=PropertyChanged}" />
+                                <Button Grid.Column="2"
+                                        Content="↻"
+                                        Style="{StaticResource IconSecondaryButton}"
+                                        Command="{Binding DataContext.TickersViewModel.ReloadTickersCommand, RelativeSource={RelativeSource AncestorType=TabControl}}"
+                                        ToolTip="Reload Tickers" />
+                            </Grid>
+
+                            <!-- Qty -->
+                            <TextBox Grid.Row="1" Grid.Column="2"
+                                     Style="{StaticResource NumericTextBox}"
+                                     Text="{Binding SellOrder.Qty, UpdateSourceTrigger=PropertyChanged}" />
+
+                            <!-- Price + Current -->
+                            <Grid Grid.Row="1" Grid.Column="4">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="6" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox Grid.Column="0"
+                                         Style="{StaticResource NumericTextBox}"
+                                         Text="{Binding SellOrder.Price, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:N2}}" />
+                                <Button Grid.Column="2"
+                                        Content="Current"
+                                        Style="{StaticResource SecondaryButton}"
+                                        Command="{Binding SetSellOrderPriceAsCurrentCommand}"
+                                        ToolTip="Set current market price" />
+                            </Grid>
+
+                            <!-- Date -->
+                            <DatePicker Grid.Row="1" Grid.Column="6"
+                                        SelectedDate="{Binding SellOrder.Date, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                            <!-- Sell Submit -->
+                            <Button Grid.Row="1" Grid.Column="8"
+                                    Content="Sell"
+                                    MinWidth="96"
+                                    Style="{StaticResource DangerButton}"
+                                    Command="{Binding SellAssetCommand}" />
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <!-- Card 2: Sale History Table -->
+                <Border Grid.Row="1" Style="{StaticResource TableCard}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <!-- History Toolbar -->
+                        <Border Grid.Row="0"
+                                Background="{StaticResource Brush.Surface}"
+                                BorderBrush="{StaticResource Brush.Border}"
+                                BorderThickness="0,0,0,1"
+                                Padding="14,10">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="History Records" Style="{StaticResource SectionTitle}" Margin="0,0,10,0" />
+                                    <Border Style="{StaticResource CountBadge}">
+                                        <TextBlock Text="{Binding SellOrders.Count}"
+                                                   FontFamily="Consolas"
+                                                   FontSize="11.5"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{StaticResource Brush.Text}" />
+                                    </Border>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Grid Width="210" Margin="0,0,8,0">
+                                        <TextBox Tag="Filter by asset..."
+                                                 Padding="10,0,28,0"
+                                                 Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+                                        <Button Content="×"
+                                                Style="{StaticResource ClearInputButton}"
+                                                HorizontalAlignment="Right"
+                                                VerticalAlignment="Center"
+                                                Margin="0,0,6,0"
+                                                Command="{Binding ClearSearchCommand}"
+                                                Visibility="{Binding SearchText, Converter={StaticResource StringNotEmptyToVisibility}}"
+                                                ToolTip="Clear filter" />
+                                    </Grid>
+                                    <Button Content="↻"
+                                            Style="{StaticResource IconSecondaryButton}"
+                                            Command="{Binding ReloadSellOrdersCommand}"
+                                            ToolTip="Reload Sale History" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- History DataGrid -->
+                        <DataGrid Grid.Row="1"
+                                  ItemsSource="{Binding FilteredSellOrders}"
+                                  SelectedItem="{Binding SelectedHistoricalSellOrder}"
+                                  AutoGenerateColumns="False"
+                                  CanUserAddRows="False"
+                                  CanUserDeleteRows="False">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="ASSET"
+                                                    Binding="{Binding Asset, UpdateSourceTrigger=PropertyChanged}"
+                                                    ElementStyle="{StaticResource TickerSymbolCellText}"
+                                                    EditingElementStyle="{StaticResource StandardCellEditingTextBox}"
+                                                    Width="1.2*" />
+                                <DataGridTextColumn Header="QTY"
+                                                    Binding="{Binding Qty, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:N0}}"
+                                                    HeaderStyle="{StaticResource RightAlignedColumnHeader}"
+                                                    ElementStyle="{StaticResource MonoNumericCellText}"
+                                                    EditingElementStyle="{StaticResource MonoNumericEditingTextBox}"
+                                                    Width="0.9*" />
+                                <DataGridTextColumn Header="PRICE"
+                                                    Binding="{Binding Price, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:N2}}"
+                                                    HeaderStyle="{StaticResource RightAlignedColumnHeader}"
+                                                    ElementStyle="{StaticResource MonoNumericCellText}"
+                                                    EditingElementStyle="{StaticResource MonoNumericEditingTextBox}"
+                                                    Width="1*" />
+                                <DataGridTextColumn Header="DATE"
+                                                    Binding="{Binding Date, UpdateSourceTrigger=PropertyChanged}"
+                                                    HeaderStyle="{StaticResource RightAlignedColumnHeader}"
+                                                    ElementStyle="{StaticResource MonoNumericMutedCellText}"
+                                                    EditingElementStyle="{StaticResource MonoNumericEditingTextBox}"
+                                                    Width="1.3*" />
+                                <DataGridTemplateColumn Header="ACTIONS"
+                                                        HeaderStyle="{StaticResource RightAlignedColumnHeader}"
+                                                        Width="Auto"
+                                                        MinWidth="156">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                                <!-- ReSharper disable once Xaml.BindingWithContextNotResolved -->
+                                                <Button Content="Save"
+                                                        Style="{StaticResource InlineSecondaryButton}"
+                                                        Margin="0,0,6,0"
+                                                        Command="{Binding DataContext.SaveHistoricalSellOrderCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                        CommandParameter="{Binding}" />
+                                                <!-- ReSharper disable once Xaml.BindingWithContextNotResolved -->
+                                                <Button Content="Delete"
+                                                        Style="{StaticResource InlineDangerButton}"
+                                                        Command="{Binding DataContext.DeleteHistoricalSellOrderCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                        CommandParameter="{Binding}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </Border>
+            </Grid>
+        </TabItem>
+
+        <!-- ==================== 4. TOTALS ==================== -->
+        <TabItem Header="Totals">
+            <Grid DataContext="{Binding BoughtAssetsViewModel}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- KPI Summary Cards Strip -->
+                <UniformGrid Grid.Row="0" Columns="4" Margin="0,0,0,14">
+                    <!-- Total Value -->
+                    <Border Style="{StaticResource KpiCard}" Margin="0,0,12,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="4" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0"
+                                    CornerRadius="2"
+                                    Margin="0,2,0,2"
+                                    Background="{StaticResource Brush.Primary}" />
+                            <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                                <TextBlock Text="TOTAL VALUE" Style="{StaticResource KpiLabel}" />
+                                <TextBlock Style="{StaticResource KpiValue}"
+                                           Text="{Binding AssetSummary.TotalValue, StringFormat={}{0:N2}, TargetNullValue=—}" />
+                            </StackPanel>
+                        </Grid>
                     </Border>
-                    <StackPanel Grid.Row="3"
-                                Orientation="Horizontal"
-                                HorizontalAlignment="Left"
-                                Margin="0,10,0,0">
-                        <StackPanel Margin="0,0,10,0">
-                            <TextBlock Text="Total Percent" FontWeight="Bold" Margin="0,0,0,2"/>
-                            <TextBox Width="150" IsReadOnly="True"
-                                     HorizontalContentAlignment="Right"
-                                     Text="{Binding TotalNotIgnoredPercent, StringFormat={}{0:N2}}"/>
-                        </StackPanel>
-                        <StackPanel>
-                            <TextBlock Text="Total Tickers" FontWeight="Bold" Margin="0,0,0,2"/>
-                            <TextBox Width="150" IsReadOnly="True"
-                                     HorizontalContentAlignment="Right"
-                                     Text="{Binding TotalNotIgnoredTickers}"/>
-                        </StackPanel>
-                    </StackPanel>
-                </Grid>
-            </TabItem>
 
-            <TabItem Header="Purchases">
-                <Grid Margin="16" Background="{StaticResource Brush.Background}" DataContext="{Binding BuyViewModel}">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                    </Grid.RowDefinitions>
-                    
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    
-                    <TextBlock Grid.Row="0" Grid.Column="0" Text="New Purchase Transaction" FontWeight="SemiBold" FontSize="16" Margin="0,0,0,12"/>
-                    
-                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Asset" FontWeight="SemiBold" Margin="0,0,8,8"/>
-                    <TextBlock Grid.Row="1" Grid.Column="1" Text="Qty" FontWeight="SemiBold" Margin="0,0,8,8"/>
-                    <TextBlock Grid.Row="1" Grid.Column="2" Text="Price" FontWeight="SemiBold" Margin="0,0,8,8"/>
-                    <TextBlock Grid.Row="1" Grid.Column="3" Text="Date" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                    <!-- Total PnL -->
+                    <Border Style="{StaticResource KpiCard}" Margin="0,0,12,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="4" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0"
+                                    CornerRadius="2"
+                                    Margin="0,2,0,2"
+                                    Background="{Binding AssetSummary.TotalPnL, Converter={StaticResource SignToBrushConverter}}" />
+                            <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                                <TextBlock Text="TOTAL PNL" Style="{StaticResource KpiLabel}" />
+                                <TextBlock Style="{StaticResource KpiValue}"
+                                           Text="{Binding AssetSummary.TotalPnL, StringFormat={}{0:+#,##0.00;-#,##0.00;0.00}, TargetNullValue=—}"
+                                           Foreground="{Binding AssetSummary.TotalPnL, Converter={StaticResource SignToBrushConverter}}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
 
-                    <Grid Grid.Row="2" Grid.Column="0" Margin="0,0,8,8">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <ComboBox Grid.Column="0"
-                                  ItemsSource="{Binding DataContext.TickersViewModel.ActiveTickers, RelativeSource={RelativeSource AncestorType=TabControl}}"
-                                  DisplayMemberPath="Name"
-                                  SelectedValuePath="Name"
-                                  SelectedValue="{Binding BuyOrder.Asset, UpdateSourceTrigger=PropertyChanged}"
-                                  Margin="0,0,4,0"/>
-                        <Button Grid.Column="1"
-                                Content="↻" 
-                                Command="{Binding DataContext.TickersViewModel.ReloadTickersCommand, RelativeSource={RelativeSource AncestorType=TabControl}}"
-                                Padding="4,2" 
-                                Width = "50"
-                                ToolTip="Reload Tickers"/>
-                    </Grid>
+                    <!-- Best Asset -->
+                    <Border Style="{StaticResource KpiCard}" Margin="0,0,12,0">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="4" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0"
+                                    CornerRadius="2"
+                                    Margin="0,2,0,2"
+                                    Background="{StaticResource Brush.Success}" />
+                            <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                                <TextBlock Text="BEST ASSET" Style="{StaticResource KpiLabel}" />
+                                <TextBlock Style="{StaticResource KpiValue}"
+                                           FontFamily="Segoe UI"
+                                           Foreground="{StaticResource Brush.Success}"
+                                           Text="{Binding AssetSummary.BestAsset, TargetNullValue=—}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
 
-                    <TextBox Grid.Row="2" Grid.Column="1"
-                             Text="{Binding BuyOrder.Qty, UpdateSourceTrigger=PropertyChanged}"
-                             Margin="0,0,8,8"/>
+                    <!-- Worst Asset -->
+                    <Border Style="{StaticResource KpiCard}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="4" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0"
+                                    CornerRadius="2"
+                                    Margin="0,2,0,2"
+                                    Background="{StaticResource Brush.Error}" />
+                            <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                                <TextBlock Text="WORST ASSET" Style="{StaticResource KpiLabel}" />
+                                <TextBlock Style="{StaticResource KpiValue}"
+                                           FontFamily="Segoe UI"
+                                           Foreground="{StaticResource Brush.Error}"
+                                           Text="{Binding AssetSummary.WorstAsset, TargetNullValue=—}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </UniformGrid>
 
-                    <Grid Grid.Row="2" Grid.Column="2" Margin="0,0,8,8">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <TextBox Grid.Column="0"
-                                 Text="{Binding BuyOrder.Price, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:N2}}"
-                                 Margin="0,0,4,0"/>
-                        <Button Grid.Column="1"
-                                Content="Current"
-                                Command="{Binding SetBuyOrderPriceAsCurrentCommand}"
-                                Padding="8,2"
-                                ToolTip="Set current market price"/>
-                    </Grid>
+                <!-- Portfolio Holdings Table Card -->
+                <Border Grid.Row="1" Style="{StaticResource TableCard}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
 
-                    <DatePicker Grid.Row="2" Grid.Column="3"
-                                Text="{Binding BuyOrder.Date, UpdateSourceTrigger=PropertyChanged}"
-                                Margin="0,0,0,8"/>
-                    <Button Grid.Row="3" Grid.Column="0"
-                            Content="Buy"
-                            Command="{Binding BuyAssetCommand}"
-                            Margin="0,0,8,16"/>
-                    <TextBlock Grid.Row="3" Grid.Column="1"
-                               Text="{Binding BuyOrder.Status}"
-                               Foreground="{StaticResource Brush.Success}"
-                               VerticalAlignment="Center"
-                               Margin="0,0,0,16"/>
+                        <!-- Toolbar Strip -->
+                        <Border Grid.Row="0"
+                                Background="{StaticResource Brush.Surface}"
+                                BorderBrush="{StaticResource Brush.Border}"
+                                BorderThickness="0,0,0,1"
+                                Padding="14,10">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="Portfolio Holdings" Style="{StaticResource SectionTitle}" Margin="0,0,10,0" />
+                                    <Border Style="{StaticResource CountBadge}">
+                                        <TextBlock Text="{Binding AssetSummary.Assets.Count}"
+                                                   FontFamily="Consolas"
+                                                   FontSize="11.5"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{StaticResource Brush.Text}" />
+                                    </Border>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Grid Width="210" Margin="0,0,10,0">
+                                        <TextBox Tag="Filter by ticker..."
+                                                 Padding="10,0,28,0"
+                                                 Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+                                        <Button Content="×"
+                                                Style="{StaticResource ClearInputButton}"
+                                                HorizontalAlignment="Right"
+                                                VerticalAlignment="Center"
+                                                Margin="0,0,6,0"
+                                                Command="{Binding ClearSearchCommand}"
+                                                Visibility="{Binding SearchText, Converter={StaticResource StringNotEmptyToVisibility}}"
+                                                ToolTip="Clear filter" />
+                                    </Grid>
+                                    <Button Content="Load Assets"
+                                            Command="{Binding SeeBoughtAssetsCommand}" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
 
-                    <TextBlock Grid.Row="4" Grid.Column="0" Text="History Records" FontWeight="SemiBold" FontSize="16" Margin="0,0,0,12"/>
-                    
-                    <DataGrid Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="4" ItemsSource="{Binding BuyOrders}"
-                              SelectedItem="{Binding SelectedHistoricalBuyOrder}"
-                              AutoGenerateColumns="False"
-                              CanUserAddRows="False"
-                              CanUserDeleteRows="False"
-                              ScrollViewer.VerticalScrollBarVisibility="Auto"
-                              ScrollViewer.HorizontalScrollBarVisibility="Auto">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="Asset"
-                                                Binding="{Binding Asset, UpdateSourceTrigger=PropertyChanged}"
-                                                Width="*" />
-                            <DataGridTextColumn Header="Qty"
-                                                Binding="{Binding Qty, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:N0}}"
-                                                Width="*" />
-                            <DataGridTextColumn Header="Price"
-                                                Binding="{Binding Price, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:N2}}"
-                                                Width="*" />
-                            <DataGridTextColumn Header="Date"
-                                                Binding="{Binding Date, UpdateSourceTrigger=PropertyChanged}"
-                                                Width="*" />
-                            <DataGridTemplateColumn Header="Delete">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <!-- ReSharper disable once Xaml.BindingWithContextNotResolved -->
-                                        <Button Content="Delete"
-                                                Background="{StaticResource Brush.Error}"
-                                                Command="{Binding DataContext.DeleteHistoricalBuyOrderCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
-                                                CommandParameter="{Binding}"/>
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
-                            <DataGridTemplateColumn Header="Save">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <!-- ReSharper disable once Xaml.BindingWithContextNotResolved -->
-                                        <Button Content="Save"
-                                                Command="{Binding DataContext.SaveHistoricalBuyOrderCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
-                                                CommandParameter="{Binding}"/>
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
-                        </DataGrid.Columns>
-                    </DataGrid>
-                </Grid>
-            </TabItem>
-            
-            <TabItem Header="Sales">
-                <Grid Margin="16" Background="{StaticResource Brush.Background}" DataContext="{Binding SellViewModel}">
-                    
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                    </Grid.RowDefinitions>
-                    
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    
-                    <TextBlock Grid.Row="0" Grid.Column="0" Text="New Sale Transaction" FontWeight="SemiBold" FontSize="16" Margin="0,0,0,12"/>
-                    
-                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Asset" FontWeight="SemiBold" Margin="0,0,8,8"/>
-                    <TextBlock Grid.Row="1" Grid.Column="1" Text="Qty" FontWeight="SemiBold" Margin="0,0,8,8"/>
-                    <TextBlock Grid.Row="1" Grid.Column="2" Text="Price" FontWeight="SemiBold" Margin="0,0,8,8"/>
-                    <TextBlock Grid.Row="1" Grid.Column="3" Text="Date" FontWeight="SemiBold" Margin="0,0,0,8"/>
-
-                    <Grid Grid.Row="2" Grid.Column="0" Margin="0,0,8,8">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <ComboBox Grid.Column="0"
-                                  ItemsSource="{Binding DataContext.TickersViewModel.ActiveTickers, RelativeSource={RelativeSource AncestorType=TabControl}}"
-                                  DisplayMemberPath="Name"
-                                  SelectedValuePath="Name"
-                                  SelectedValue="{Binding SellOrder.Asset, UpdateSourceTrigger=PropertyChanged}"
-                                  Margin="0,0,4,0"/>
-                        <Button Grid.Column="1"
-                                Content="↻" 
-                                Command="{Binding DataContext.TickersViewModel.ReloadTickersCommand, RelativeSource={RelativeSource AncestorType=TabControl}}"
-                                Padding="4,2" 
-                                Width = "50"
-                                ToolTip="Reload Tickers"/>
-                    </Grid>
-
-                    <TextBox Grid.Row="2" Grid.Column="1"
-                             Text="{Binding SellOrder.Qty, UpdateSourceTrigger=PropertyChanged}"
-                             Margin="0,0,8,8"/>
-
-                    <Grid Grid.Row="2" Grid.Column="2" Margin="0,0,8,8">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
-                        <TextBox Grid.Column="0"
-                                 Text="{Binding SellOrder.Price, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:N2}}"
-                                 Margin="0,0,4,0"/>
-                        <Button Grid.Column="1"
-                                Content="Current"
-                                Command="{Binding SetSellOrderPriceAsCurrentCommand}"
-                                Padding="8,2"
-                                ToolTip="Set current market price"/>
-                    </Grid>
-
-                    <DatePicker Grid.Row="2" Grid.Column="3"
-                                Text="{Binding SellOrder.Date, UpdateSourceTrigger=PropertyChanged}"
-                                Margin="0,0,0,8"/>
-                    <Button Grid.Row="3" Grid.Column="0"
-                            Content="Sell"
-                            Command="{Binding SellAssetCommand}"
-                            Margin="0,0,8,16"/>
-                    <TextBlock Grid.Row="3" Grid.Column="1"
-                               Text="{Binding SellOrder.Status}"
-                               Foreground="{StaticResource Brush.Success}"
-                               VerticalAlignment="Center"
-                               Margin="0,0,0,16"/>
-
-                    <TextBlock Grid.Row="4" Grid.Column="0" Text="History Records" FontWeight="SemiBold" FontSize="16" Margin="0,0,0,12"/>
-                    
-                    <DataGrid Grid.Row="5" Grid.Column="0" Grid.ColumnSpan="4" ItemsSource="{Binding SellOrders}"
-                              SelectedItem="{Binding SelectedHistoricalSellOrder}"
-                              AutoGenerateColumns="False"
-                              CanUserAddRows="False">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="Asset"
-                                                Binding="{Binding Asset, UpdateSourceTrigger=PropertyChanged}"
-                                                Width="*" />
-                            <DataGridTextColumn Header="Qty"
-                                                Binding="{Binding Qty, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:N0}}"
-                                                Width="*" />
-                            <DataGridTextColumn Header="Price"
-                                                Binding="{Binding Price, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:N2}}"
-                                                Width="*" />
-                            <DataGridTextColumn Header="Date"
-                                                Binding="{Binding Date, UpdateSourceTrigger=PropertyChanged}"
-                                                Width="*" />
-                            <DataGridTemplateColumn Header="Delete">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <!-- ReSharper disable once Xaml.BindingWithContextNotResolved -->
-                                        <Button Content="Delete"
-                                                Background="{StaticResource Brush.Error}"
-                                                Command="{Binding DataContext.DeleteHistoricalSellOrderCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
-                                                CommandParameter="{Binding}"/>
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
-                            <DataGridTemplateColumn Header="Save">
-                                <DataGridTemplateColumn.CellTemplate>
-                                    <DataTemplate>
-                                        <!-- ReSharper disable once Xaml.BindingWithContextNotResolved -->
-                                        <Button Content="Save"
-                                                Command="{Binding DataContext.SaveHistoricalSellOrderCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
-                                                CommandParameter="{Binding}"/>
-                                    </DataTemplate>
-                                </DataGridTemplateColumn.CellTemplate>
-                            </DataGridTemplateColumn>
-                        </DataGrid.Columns>
-                    </DataGrid>
-                </Grid>
-            </TabItem>
-            
-            <TabItem Header="Totals">
-                <Grid Margin="16" DataContext="{Binding BoughtAssetsViewModel}">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
-
-                    <!-- 🔹 Top bar -->
-                    <Button Grid.Row="0"
-                            Content="Load Assets"
-                            HorizontalAlignment="Right"
-                            Margin="0,0,0,10"
-                            Command="{Binding SeeBoughtAssetsCommand}" />
-
-                    <!-- 🔹 Data grid -->
-                    <DataGrid Grid.Row="1"
-                              ItemsSource="{Binding AssetSummary.Assets}"
-                              AutoGenerateColumns="False"
-                              IsReadOnly="True"
-                              GridLinesVisibility="None"
-                              HeadersVisibility="Column"
-                              BorderThickness="0"
-                              CanUserAddRows="False"
-                              SelectionMode="Single"
-                              SelectionUnit="FullRow">
-
-                        <!-- Columns (excluding ExpectedPercent & Tier) -->
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="Ticker" Binding="{Binding Ticker}" Width="Auto" />
-                            <DataGridTextColumn Header="Qty" Binding="{Binding Qty}" Width="Auto" />
-                            <DataGridTextColumn Header="Avg Price" Binding="{Binding AvgPrice, StringFormat={}{0:N2}}" Width="*" />
-                            <DataGridTextColumn Header="Purchase Total" Binding="{Binding PurchaseTotal, StringFormat={}{0:N2}}" Width="*" />
-                            <DataGridTextColumn Header="Current Price" Binding="{Binding CurrentPrice, StringFormat={}{0:N2}}" Width="*" />
-                            <DataGridTextColumn Header="Current Value" Binding="{Binding CurrentValue, StringFormat={}{0:N2}}" Width="*" />
-                            <DataGridTextColumn Header="Difference" Binding="{Binding Difference, StringFormat={}{0:N2}}" Width="*" />
-                            <DataGridTextColumn Header="Percent" Binding="{Binding Percent, StringFormat={}{0:N2}}" Width="*" />
-                            <DataGridTextColumn Header="Expected Percent" Binding="{Binding ExpectedPercent, StringFormat={}{0:N2}}" Width="*" />
-                        </DataGrid.Columns>
-                    </DataGrid>
-
-                    <!-- 🔹 Summary info -->
-                    <StackPanel Grid.Row="2"
-                                Orientation="Horizontal"
-                                HorizontalAlignment="Left"
-                                Margin="0,10,0,0">
-                        <StackPanel Margin="0,0,10,0">
-                            <TextBlock Text="Total Value" FontWeight="Bold" Margin="0,0,0,2"/>
-                            <TextBox Width="150" IsReadOnly="True"
-                                     Text="{Binding AssetSummary.TotalValue, UpdateSourceTrigger=PropertyChanged}"/>
-                        </StackPanel>
-                        <StackPanel Margin="0,0,10,0">
-                            <TextBlock Text="Total PnL" FontWeight="Bold" Margin="0,0,0,2"/>
-                            <TextBox Width="150" IsReadOnly="True"
-                                     Text="{Binding AssetSummary.TotalPnL, UpdateSourceTrigger=PropertyChanged}"/>
-                        </StackPanel>
-                        <StackPanel Margin="0,0,10,0">
-                            <TextBlock Text="Best Asset" FontWeight="Bold" Margin="0,0,0,2"/>
-                            <TextBox Width="150" IsReadOnly="True"
-                                     Text="{Binding AssetSummary.BestAsset, UpdateSourceTrigger=PropertyChanged}"/>
-                        </StackPanel>
-                        <StackPanel>
-                            <TextBlock Text="Worst Asset" FontWeight="Bold" Margin="0,0,0,2"/>
-                            <TextBox Width="150" IsReadOnly="True"
-                                     Text="{Binding AssetSummary.WorstAsset, UpdateSourceTrigger=PropertyChanged}"/>
-                        </StackPanel>
-                    </StackPanel>
-                </Grid>
-            </TabItem>
-            <TabItem Header="AI Setup">
-                <Grid Margin="16" DataContext="{Binding AISettingsViewModel}">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
-
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="180"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-
-                    <TextBlock Grid.Row="0" Grid.ColumnSpan="2"
-                               Text="Configure the AI provider used for portfolio recommendations"
-                               FontWeight="SemiBold"
-                               FontSize="16"
-                               Margin="0,0,0,12"/>
-
-                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Provider" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,8"/>
-                    <ComboBox Grid.Row="1" Grid.Column="1"
-                              ItemsSource="{Binding Providers}"
-                              SelectedItem="{Binding SelectedProvider, UpdateSourceTrigger=PropertyChanged}"
-                              IsEnabled="{Binding IsNotBusy}"
-                              Margin="0,0,0,8"/>
-
-                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Model" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,8"/>
-                    <ComboBox Grid.Row="2" Grid.Column="1"
-                              IsEditable="True"
-                              ItemsSource="{Binding Models}"
-                              Text="{Binding SelectedModel, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                              IsEnabled="{Binding IsNotBusy}"
-                              ToolTip="Select a preset model or type any supported model ID"
-                              Margin="0,0,0,8"/>
-
-                    <TextBlock Grid.Row="3" Grid.Column="0" Text="API Key" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,8"/>
-                    <Grid Grid.Row="3" Grid.Column="1" Margin="0,0,0,8">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-
-                        <PasswordBox Grid.Column="0"
-                                     helpers:PasswordBoxHelper.BoundPassword="{Binding ApiKey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                     IsEnabled="{Binding IsNotBusy}">
-                            <PasswordBox.Style>
-                                <Style TargetType="PasswordBox" BasedOn="{StaticResource {x:Type PasswordBox}}">
-                                    <Setter Property="Visibility" Value="Visible"/>
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsApiKeyVisible}" Value="True">
-                                            <Setter Property="Visibility" Value="Collapsed"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </PasswordBox.Style>
-                        </PasswordBox>
-
-                        <TextBox Grid.Column="0"
-                                 Text="{Binding ApiKey, UpdateSourceTrigger=PropertyChanged}"
-                                 IsEnabled="{Binding IsNotBusy}">
-                            <TextBox.Style>
-                                <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
-                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsApiKeyVisible}" Value="True">
-                                            <Setter Property="Visibility" Value="Visible"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </TextBox.Style>
-                        </TextBox>
-
-                        <CheckBox Grid.Column="1"
-                                  Content="Show"
-                                  IsChecked="{Binding IsApiKeyVisible}"
-                                  VerticalAlignment="Center"
-                                  Margin="12,0,0,0"/>
-                    </Grid>
-
-                    <TextBlock Grid.Row="4" Grid.Column="0" Text="Risk Tolerance (%)" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,8"/>
-                    <TextBox Grid.Row="4" Grid.Column="1"
-                             Text="{Binding RiskTolerancePercent, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:N2}}"
-                             IsEnabled="{Binding IsNotBusy}"
-                             ToolTip="Allowed range: 0 to 100"
-                             Margin="0,0,0,12"/>
-
-                    <StackPanel Grid.Row="5" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
-                        <TextBlock Text="{Binding Status}" VerticalAlignment="Center" Margin="0,0,12,0">
-                            <TextBlock.Style>
-                                <Style TargetType="TextBlock">
-                                    <Setter Property="Foreground" Value="{StaticResource Brush.Success}"/>
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding IsBusy}" Value="True">
-                                            <Setter Property="Foreground" Value="{StaticResource Brush.TextSecondary}"/>
-                                        </DataTrigger>
-                                        <DataTrigger Binding="{Binding IsStatusError}" Value="True">
-                                            <Setter Property="Foreground" Value="{StaticResource Brush.Error}"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </TextBlock.Style>
-                        </TextBlock>
-                        <Button Content="Test Model"
-                                Command="{Binding TestModelConnectionCommand}"
-                                Padding="16,6"
-                                Margin="0,0,8,0"/>
-                        <Button Content="Save AI Settings"
-                                Command="{Binding SaveAISettingsCommand}"
-                                Padding="16,6"/>
-                    </StackPanel>
-                </Grid>
-            </TabItem>
-
-            <TabItem Header="Recommendations">
-                <Grid Margin="16" DataContext="{Binding RecommendationsViewModel}">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                    </Grid.RowDefinitions>
-
-                    <Grid Grid.Row="0" Margin="0,0,0,12">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-
-                        <TextBlock Grid.Column="0"
-                                   Text="{Binding Status}"
-                                   Foreground="{StaticResource Brush.TextSecondary}"
-                                   VerticalAlignment="Center"
-                                   TextTrimming="CharacterEllipsis"
-                                   Margin="0,0,12,0"/>
-
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                            <TextBlock Text="Type" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                            <ComboBox Width="140"
-                                      Margin="0,0,16,0"
-                                      IsEnabled="{Binding IsNotBusy}"
-                                      ItemsSource="{Binding RecommendationTypes}"
-                                      SelectedItem="{Binding SelectedRecommendationType}"/>
-                            <TextBlock Text="Amount" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0"/>
-                            <TextBox Width="140"
-                                     Margin="0,0,16,0"
-                                     IsEnabled="{Binding IsNotBusy}"
-                                     Text="{Binding AmountToInvest, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:N2}}"/>
-                            <Button Content="Recommend Assets"
-                                    Command="{Binding RecommendAssetsCommand}" />
-                        </StackPanel>
-                    </Grid>
-
-                    <Border Grid.Row="1" Margin="0,0,0,0">
-                        <DataGrid ItemsSource="{Binding Recommendations}"
+                        <!-- Holdings DataGrid -->
+                        <DataGrid Grid.Row="1"
+                                  ItemsSource="{Binding FilteredAssets}"
                                   AutoGenerateColumns="False"
                                   IsReadOnly="True"
-                                  GridLinesVisibility="None"
-                                  HeadersVisibility="Column"
-                                  BorderThickness="0"
-                                  CanUserAddRows="False"
-                                  SelectionMode="Single"
-                                  SelectionUnit="FullRow">
-                            
+                                  CanUserAddRows="False">
                             <DataGrid.Columns>
-                                <DataGridCheckBoxColumn Header="New" Binding="{Binding NewAsset, UpdateSourceTrigger=PropertyChanged}" Width="Auto" />
-                                <DataGridTextColumn Header="Action" Binding="{Binding Action, UpdateSourceTrigger=PropertyChanged}" Width="Auto" />
-                                <DataGridTextColumn Header="Name" Binding="{Binding Ticker, UpdateSourceTrigger=PropertyChanged}" Width="Auto" />
-                                <DataGridTextColumn Header="Qty" Binding="{Binding Qty, UpdateSourceTrigger=PropertyChanged}" Width="Auto" />
-                                <DataGridTextColumn Header="Risk %" Binding="{Binding RiskPercent, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:N2}}" Width="Auto" />
-                                <DataGridTextColumn Header="Reason" Binding="{Binding Reason, UpdateSourceTrigger=PropertyChanged}" Width="*">
+                                <DataGridTextColumn Header="TICKER"
+                                                    Binding="{Binding Ticker}"
+                                                    ElementStyle="{StaticResource TickerSymbolCellText}"
+                                                    MinWidth="76"
+                                                    Width="0.9*" />
+                                <DataGridTextColumn Header="QTY"
+                                                    Binding="{Binding Qty, StringFormat={}{0:0.####}}"
+                                                    HeaderStyle="{StaticResource RightAlignedColumnHeader}"
+                                                    ElementStyle="{StaticResource MonoNumericCellText}"
+                                                    MinWidth="60"
+                                                    Width="0.7*" />
+                                <DataGridTextColumn Header="AVG PRICE"
+                                                    Binding="{Binding AvgPrice, StringFormat={}{0:N2}}"
+                                                    HeaderStyle="{StaticResource RightAlignedColumnHeader}"
+                                                    ElementStyle="{StaticResource MonoNumericMutedCellText}"
+                                                    MinWidth="90"
+                                                    Width="0.95*" />
+                                <DataGridTextColumn Header="PURCHASE TOTAL"
+                                                    Binding="{Binding PurchaseTotal, StringFormat={}{0:N2}}"
+                                                    HeaderStyle="{StaticResource RightAlignedColumnHeader}"
+                                                    ElementStyle="{StaticResource MonoNumericMutedCellText}"
+                                                    MinWidth="126"
+                                                    Width="1.25*" />
+                                <DataGridTextColumn Header="CURRENT PRICE"
+                                                    Binding="{Binding CurrentPrice, StringFormat={}{0:N2}}"
+                                                    HeaderStyle="{StaticResource RightAlignedColumnHeader}"
+                                                    ElementStyle="{StaticResource MonoNumericCellText}"
+                                                    MinWidth="116"
+                                                    Width="1.15*" />
+                                <DataGridTextColumn Header="CURRENT VALUE"
+                                                    Binding="{Binding CurrentValue, StringFormat={}{0:N2}}"
+                                                    HeaderStyle="{StaticResource RightAlignedColumnHeader}"
+                                                    ElementStyle="{StaticResource MonoNumericCellText}"
+                                                    MinWidth="118"
+                                                    Width="1.15*" />
+                                <DataGridTextColumn Header="DIFFERENCE"
+                                                    Binding="{Binding Difference, StringFormat={}{0:+#,##0.00;-#,##0.00;0.00}}"
+                                                    HeaderStyle="{StaticResource RightAlignedColumnHeader}"
+                                                    MinWidth="98"
+                                                    Width="1.05*">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource MonoNumericCellText}">
+                                            <Setter Property="FontWeight" Value="SemiBold" />
+                                            <Setter Property="Foreground" Value="{Binding Difference, Converter={StaticResource SignToBrushConverter}}" />
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
+                                <DataGridTextColumn Header="PERCENT"
+                                                    Binding="{Binding Percent, StringFormat={}{0:N2}%}"
+                                                    HeaderStyle="{StaticResource RightAlignedColumnHeader}"
+                                                    ElementStyle="{StaticResource MonoNumericCellText}"
+                                                    MinWidth="82"
+                                                    Width="0.85*" />
+                                <DataGridTextColumn Header="EXPECTED %"
+                                                    Binding="{Binding ExpectedPercent, StringFormat={}{0:N2}%}"
+                                                    HeaderStyle="{StaticResource RightAlignedColumnHeader}"
+                                                    ElementStyle="{StaticResource MonoNumericMutedCellText}"
+                                                    MinWidth="96"
+                                                    Width="0.95*" />
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </Border>
+            </Grid>
+        </TabItem>
+
+        <!-- ==================== 5. AI SETUP ==================== -->
+        <TabItem Header="AI Setup">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <Border DataContext="{Binding AISettingsViewModel}"
+                        Style="{StaticResource SurfaceCard}"
+                        MaxWidth="740"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Top"
+                        Margin="0,8,0,8"
+                        Padding="24">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Header -->
+                        <Grid Grid.Row="0" Margin="0,0,0,16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="AI Provider Configuration"
+                                           FontSize="16"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource Brush.Text}" />
+                                <TextBlock Text="Configure the AI provider used for portfolio recommendations"
+                                           Style="{StaticResource CardSubTitle}"
+                                           Margin="0,4,0,0" />
+                            </StackPanel>
+                            <Border Grid.Column="1"
+                                    Style="{StaticResource CountBadge}"
+                                    VerticalAlignment="Top"
+                                    Visibility="{Binding SelectedProvider, Converter={StaticResource StringNotEmptyToVisibility}}">
+                                <TextBlock Text="{Binding SelectedProvider}"
+                                           FontSize="11.5"
+                                           FontWeight="SemiBold"
+                                           Foreground="{StaticResource Brush.Text}" />
+                            </Border>
+                        </Grid>
+
+                        <Border Grid.Row="1" Height="1" Background="{StaticResource Brush.Border}" Margin="0,0,0,18" />
+
+                        <!-- Form Fields -->
+                        <Grid Grid.Row="2">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="170" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <!-- Provider -->
+                            <TextBlock Grid.Row="0" Grid.Column="0"
+                                       Text="PROVIDER"
+                                       Style="{StaticResource FieldLabel}"
+                                       VerticalAlignment="Center"
+                                       Margin="0,0,16,14" />
+                            <ComboBox Grid.Row="0" Grid.Column="1"
+                                      ItemsSource="{Binding Providers}"
+                                      SelectedItem="{Binding SelectedProvider, UpdateSourceTrigger=PropertyChanged}"
+                                      IsEnabled="{Binding IsNotBusy}"
+                                      Margin="0,0,0,14" />
+
+                            <!-- Model -->
+                            <TextBlock Grid.Row="1" Grid.Column="0"
+                                       Text="MODEL"
+                                       Style="{StaticResource FieldLabel}"
+                                       VerticalAlignment="Center"
+                                       Margin="0,0,16,14" />
+                            <ComboBox Grid.Row="1" Grid.Column="1"
+                                      IsEditable="True"
+                                      ItemsSource="{Binding Models}"
+                                      Text="{Binding SelectedModel, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                      IsEnabled="{Binding IsNotBusy}"
+                                      ToolTip="Select a preset model or type any supported model ID"
+                                      Margin="0,0,0,14" />
+
+                            <!-- API Key -->
+                            <TextBlock Grid.Row="2" Grid.Column="0"
+                                       Text="API KEY"
+                                       Style="{StaticResource FieldLabel}"
+                                       VerticalAlignment="Center"
+                                       Margin="0,0,16,14" />
+                            <Grid Grid.Row="2" Grid.Column="1" Margin="0,0,0,14">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <PasswordBox Grid.Column="0"
+                                             helpers:PasswordBoxHelper.BoundPassword="{Binding ApiKey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                             IsEnabled="{Binding IsNotBusy}">
+                                    <PasswordBox.Style>
+                                        <Style TargetType="PasswordBox" BasedOn="{StaticResource {x:Type PasswordBox}}">
+                                            <Setter Property="Visibility" Value="Visible" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsApiKeyVisible}" Value="True">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </PasswordBox.Style>
+                                </PasswordBox>
+
+                                <TextBox Grid.Column="0"
+                                         Tag="Enter provider API key..."
+                                         Text="{Binding ApiKey, UpdateSourceTrigger=PropertyChanged}"
+                                         IsEnabled="{Binding IsNotBusy}">
+                                    <TextBox.Style>
+                                        <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsApiKeyVisible}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBox.Style>
+                                </TextBox>
+
+                                <CheckBox Grid.Column="1"
+                                          Content="Show"
+                                          IsChecked="{Binding IsApiKeyVisible}"
+                                          VerticalAlignment="Center"
+                                          Margin="14,0,0,0" />
+                            </Grid>
+
+                            <!-- Risk Tolerance -->
+                            <TextBlock Grid.Row="3" Grid.Column="0"
+                                       Text="RISK TOLERANCE (%)"
+                                       Style="{StaticResource FieldLabel}"
+                                       VerticalAlignment="Center"
+                                       Margin="0,0,16,0" />
+                            <Grid Grid.Row="3" Grid.Column="1">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="180" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <TextBox Grid.Column="0"
+                                         Style="{StaticResource NumericTextBox}"
+                                         Text="{Binding RiskTolerancePercent, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:N2}}"
+                                         IsEnabled="{Binding IsNotBusy}"
+                                         ToolTip="Allowed range: 0 to 100" />
+                                <TextBlock Grid.Column="1"
+                                           Text="Allowed range: 0.00 – 100.00%"
+                                           Style="{StaticResource CardSubTitle}"
+                                           VerticalAlignment="Center"
+                                           Margin="12,0,0,0" />
+                            </Grid>
+                        </Grid>
+
+                        <Border Grid.Row="3" Height="1" Background="{StaticResource Brush.Border}" Margin="0,20,0,16" />
+
+                        <!-- Footer Actions + Status -->
+                        <Grid Grid.Row="4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock Grid.Column="0"
+                                       Text="{Binding Status}"
+                                       VerticalAlignment="Center"
+                                       TextWrapping="Wrap"
+                                       Margin="0,0,16,0"
+                                       FontSize="12.5"
+                                       FontWeight="SemiBold">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="{StaticResource Brush.Success}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsBusy}" Value="True">
+                                                <Setter Property="Foreground" Value="{StaticResource Brush.TextSecondary}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding IsStatusError}" Value="True">
+                                                <Setter Property="Foreground" Value="{StaticResource Brush.Error}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button Content="Test Model"
+                                        Style="{StaticResource SecondaryButton}"
+                                        Command="{Binding TestModelConnectionCommand}"
+                                        Margin="0,0,8,0" />
+                                <Button Content="Save AI Settings"
+                                        Command="{Binding SaveAISettingsCommand}" />
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                </Border>
+            </ScrollViewer>
+        </TabItem>
+
+        <!-- ==================== 6. RECOMMENDATIONS ==================== -->
+        <TabItem Header="Recommendations">
+            <Grid DataContext="{Binding RecommendationsViewModel}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <!-- Card 1: Generation Controls -->
+                <Border Grid.Row="0" Style="{StaticResource SurfaceCard}" Margin="0,0,0,14">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="STRATEGY TYPE" Style="{StaticResource FieldLabel}" />
+                        <TextBlock Grid.Row="0" Grid.Column="2" Text="AMOUNT TO INVEST" Style="{StaticResource FieldLabel}" />
+
+                        <ComboBox Grid.Row="1" Grid.Column="0"
+                                  Width="150"
+                                  IsEnabled="{Binding IsNotBusy}"
+                                  ItemsSource="{Binding RecommendationTypes}"
+                                  SelectedItem="{Binding SelectedRecommendationType}" />
+
+                        <TextBox Grid.Row="1" Grid.Column="2"
+                                 Width="160"
+                                 Style="{StaticResource NumericTextBox}"
+                                 IsEnabled="{Binding IsNotBusy}"
+                                 Text="{Binding AmountToInvest, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:N2}}" />
+
+                        <Button Grid.Row="1" Grid.Column="4"
+                                Content="Recommend Assets"
+                                Command="{Binding RecommendAssetsCommand}" />
+
+                        <Border Grid.Row="1" Grid.Column="5"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Center"
+                                Margin="16,0,0,0"
+                                Background="{StaticResource Brush.Background}"
+                                BorderBrush="{StaticResource Brush.Border}"
+                                BorderThickness="1"
+                                CornerRadius="5"
+                                Padding="10,6"
+                                Visibility="{Binding Status, Converter={StaticResource StringNotEmptyToVisibility}}">
+                            <TextBlock Text="{Binding Status}"
+                                       Foreground="{StaticResource Brush.TextSecondary}"
+                                       FontSize="12"
+                                       TextTrimming="CharacterEllipsis" />
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- Card 2: Recommendations Listing -->
+                <Border Grid.Row="1" Style="{StaticResource TableCard}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Toolbar Strip -->
+                        <Border Grid.Row="0"
+                                Background="{StaticResource Brush.Surface}"
+                                BorderBrush="{StaticResource Brush.Border}"
+                                BorderThickness="0,0,0,1"
+                                Padding="14,10">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="Recommendations" Style="{StaticResource SectionTitle}" Margin="0,0,10,0" />
+                                    <Border Style="{StaticResource CountBadge}">
+                                        <TextBlock Text="{Binding Recommendations.Count}"
+                                                   FontFamily="Consolas"
+                                                   FontSize="11.5"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{StaticResource Brush.Text}" />
+                                    </Border>
+                                </StackPanel>
+                                <Grid Grid.Column="2" Width="230">
+                                    <TextBox Tag="Filter by ticker, action, reason..."
+                                             Padding="10,0,28,0"
+                                             Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+                                    <Button Content="×"
+                                            Style="{StaticResource ClearInputButton}"
+                                            HorizontalAlignment="Right"
+                                            VerticalAlignment="Center"
+                                            Margin="0,0,6,0"
+                                            Command="{Binding ClearSearchCommand}"
+                                            Visibility="{Binding SearchText, Converter={StaticResource StringNotEmptyToVisibility}}"
+                                            ToolTip="Clear filter" />
+                                </Grid>
+                            </Grid>
+                        </Border>
+
+                        <!-- Recommendations DataGrid -->
+                        <DataGrid Grid.Row="1"
+                                  ItemsSource="{Binding FilteredRecommendations}"
+                                  AutoGenerateColumns="False"
+                                  IsReadOnly="True"
+                                  CanUserAddRows="False">
+                            <DataGrid.Columns>
+                                <!-- Action Badge -->
+                                <DataGridTemplateColumn Header="ACTION" Width="92">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Border Style="{StaticResource PillBadge}"
+                                                    Background="{Binding Action, Converter={StaticResource ActionToBackgroundConverter}}"
+                                                    BorderBrush="{Binding Action, Converter={StaticResource ActionToForegroundConverter}}">
+                                                <TextBlock Text="{Binding Action}"
+                                                           FontSize="11"
+                                                           FontWeight="Bold"
+                                                           Foreground="{Binding Action, Converter={StaticResource ActionToForegroundConverter}}" />
+                                            </Border>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <!-- New Asset Tag Badge -->
+                                <DataGridTemplateColumn Header="TAG" Width="96">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Border>
+                                                <Border.Style>
+                                                    <Style TargetType="Border" BasedOn="{StaticResource PillBadge}">
+                                                        <Setter Property="Background" Value="Transparent" />
+                                                        <Setter Property="BorderBrush" Value="{StaticResource Brush.Border}" />
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding NewAsset}" Value="True">
+                                                                <Setter Property="Background" Value="{StaticResource Brush.PrimaryTint}" />
+                                                                <Setter Property="BorderBrush" Value="{StaticResource Brush.Primary}" />
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Border.Style>
+                                                <TextBlock FontSize="10.5" FontWeight="SemiBold">
+                                                    <TextBlock.Style>
+                                                        <Style TargetType="TextBlock">
+                                                            <Setter Property="Text" Value="EXISTING" />
+                                                            <Setter Property="Foreground" Value="{StaticResource Brush.TextSecondary}" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding NewAsset}" Value="True">
+                                                                    <Setter Property="Text" Value="NEW" />
+                                                                    <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </TextBlock.Style>
+                                                </TextBlock>
+                                            </Border>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <!-- Ticker -->
+                                <DataGridTextColumn Header="TICKER"
+                                                    Binding="{Binding Ticker}"
+                                                    ElementStyle="{StaticResource TickerSymbolCellText}"
+                                                    Width="105" />
+
+                                <!-- Qty -->
+                                <DataGridTextColumn Header="QTY"
+                                                    Binding="{Binding Qty, StringFormat={}{0:0.####}}"
+                                                    HeaderStyle="{StaticResource RightAlignedColumnHeader}"
+                                                    ElementStyle="{StaticResource MonoNumericCellText}"
+                                                    Width="85" />
+
+                                <!-- Risk % Pill -->
+                                <DataGridTemplateColumn Header="RISK %"
+                                                        HeaderStyle="{StaticResource RightAlignedColumnHeader}"
+                                                        Width="105">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Border Style="{StaticResource PillBadge}"
+                                                    HorizontalAlignment="Right"
+                                                    Background="{Binding RiskPercent, Converter={StaticResource RiskToBackgroundConverter}}"
+                                                    BorderBrush="{Binding RiskPercent, Converter={StaticResource RiskToForegroundConverter}}">
+                                                <TextBlock FontFamily="Consolas"
+                                                           FontSize="11.5"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{Binding RiskPercent, Converter={StaticResource RiskToForegroundConverter}}"
+                                                           Text="{Binding RiskPercent, StringFormat={}{0:N2}%, TargetNullValue=—}" />
+                                            </Border>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <!-- Reason -->
+                                <DataGridTextColumn Header="REASON"
+                                                    Binding="{Binding Reason}"
+                                                    Width="*">
                                     <DataGridTextColumn.ElementStyle>
                                         <Style TargetType="TextBlock">
-                                            <Setter Property="TextWrapping" Value="Wrap"/>
-                                            <Setter Property="VerticalAlignment" Value="Center"/>
+                                            <Setter Property="TextWrapping" Value="Wrap" />
+                                            <Setter Property="VerticalAlignment" Value="Center" />
+                                            <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
+                                            <Setter Property="Margin" Value="0,3" />
                                         </Style>
                                     </DataGridTextColumn.ElementStyle>
                                 </DataGridTextColumn>
                             </DataGrid.Columns>
                         </DataGrid>
-                    </Border>
-                </Grid>
-            </TabItem>
-        </TabControl>
-    </Grid>
+                    </Grid>
+                </Border>
+            </Grid>
+        </TabItem>
+    </TabControl>
 </Window>
