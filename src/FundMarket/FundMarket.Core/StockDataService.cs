@@ -177,54 +177,14 @@ public class StockDataService(IUnitOfWork unitOfWork, IAssetReader reader) : ISt
     private async Task<AssetsSummary> GetBoughtAssetsAsync(List<Ticker> tickers, HashSet<string> tickerNames,
         List<AssetPurchase> allPurchases, List<AssetSale> allSales)
     {
-        var totalPurchase = Math.Round(allPurchases.Sum(p => p.Qty * p.Price), 2, MidpointRounding.ToEven);
-        var totalSell = Math.Round(allSales.Sum(s => s.Qty * s.Price), 2, MidpointRounding.ToEven);
         var activePurchases = allPurchases.Where(p => p.Ticker != null && tickerNames.Contains(p.Ticker)).ToList();
         if (activePurchases.Count == 0)
         {
-            return new AssetsSummary
-            {
-                TotalPurchase = totalPurchase,
-                TotalSell = totalSell
-            };
+            return PortfolioAnalyticsCalculator.BuildSummary(allPurchases, allSales, []);
         }
         var activeSales = allSales.Where(s => s.Ticker != null && tickerNames.Contains(s.Ticker)).ToList();
         var assets = await reader.GetAssetsAsync(tickers.Select(t => t.Name));
         var assetSummaries = Utilities.CreateAssetSummary(activePurchases, activeSales, tickers, assets.ToList());
-        var result = GetBoughtAssetsAsync(assetSummaries);
-        result.TotalPurchase = totalPurchase;
-        result.TotalSell = totalSell;
-        return result;
-    }
-
-    private AssetsSummary GetBoughtAssetsAsync(IEnumerable<AssetSummaryItem> assetSummaries)
-    {
-        var result = new AssetsSummary();
-        var items = assetSummaries.ToList();
-        var pnl = decimal.Zero;
-        var total = decimal.Zero;
-        AssetSummaryItem? best = null;
-        AssetSummaryItem? worst = null;
-        foreach (var summary in items.OrderByDescending(s => s.Difference))
-        {
-            pnl += summary.Difference ?? decimal.Zero;
-            total += summary.CurrentValue ?? decimal.Zero;
-            best ??= summary;
-            worst ??= summary;
-            if (summary.Difference > best.Difference)
-            {
-                best = summary;
-            }
-            if (summary.Difference < worst.Difference)
-            {
-                worst = summary;
-            }
-            result.Assets.Add(summary);
-        }
-        result.TotalValue = Math.Round(total, 2, MidpointRounding.ToEven);
-        result.TotalPnL = Math.Round(pnl, 2, MidpointRounding.ToEven);
-        result.BestAsset = best?.Ticker;
-        result.WorstAsset = worst?.Ticker;
-        return result;
+        return PortfolioAnalyticsCalculator.BuildSummary(allPurchases, allSales, assetSummaries);
     }
 }

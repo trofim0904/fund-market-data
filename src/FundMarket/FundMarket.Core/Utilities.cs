@@ -14,29 +14,31 @@ public static class Utilities
         List<Ticker> tickers, List<Asset> assets)
     {
         // Build fast lookup dictionaries to avoid repeated LINQ scans (O(n²))
-        var salesByTicker = sales.GroupBy(s => s.Ticker).ToDictionary(g => g.Key!, g => g.ToList());
-        var tickerByName = tickers.ToDictionary(t => t.Name, t => t);
-        var assetByTicker = assets.ToDictionary(a => a.Ticker, a => a);
-        // First pass: build summaries without Percent
+        var salesByTicker = sales
+            .Where(s => !string.IsNullOrWhiteSpace(s.Ticker))
+            .GroupBy(s => s.Ticker!.Trim(), StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => g.ToList(), StringComparer.OrdinalIgnoreCase);
+        var tickerByName = tickers.ToDictionary(t => t.Name, t => t, StringComparer.OrdinalIgnoreCase);
+        var assetByTicker = assets.ToDictionary(a => a.Ticker, a => a, StringComparer.OrdinalIgnoreCase);
+        // First pass: build summaries using FIFO open lots without Percent
         var summaries = purchases
-            .GroupBy(p => p.Ticker)
+            .Where(p => !string.IsNullOrWhiteSpace(p.Ticker))
+            .GroupBy(p => p.Ticker!.Trim(), StringComparer.OrdinalIgnoreCase)
             .Select(g =>
             {
                 var ticker = g.Key;
-                var totalPurchasedQty = g.Sum(p => p.Qty);
-                var soldQty = salesByTicker.TryGetValue(ticker!, out var tickerSales) 
-                    ? tickerSales.Sum(s => s.Qty) : decimal.Zero;
-                var netQty = totalPurchasedQty - soldQty;
-                var purchaseTotal = g.Sum(p => p.Qty * p.Price) - (tickerSales?.Sum(s => s.Qty * s.Price) ?? decimal.Zero);
-                var currentPrice = assetByTicker.TryGetValue(ticker!, out var asset) ? asset.CurrentPrice : decimal.Zero;
+                var tickerPurchases = g.ToList();
+                var tickerSales = salesByTicker.GetValueOrDefault(ticker) ?? [];
+                var position = PortfolioAnalyticsCalculator.ComputeTickerPosition(ticker, tickerPurchases, tickerSales);
+                var currentPrice = assetByTicker.TryGetValue(ticker, out var asset) ? asset.CurrentPrice : decimal.Zero;
                 return new AssetSummaryItem
                 {
                     Ticker = ticker,
-                    ExpectedPercent = tickerByName.TryGetValue(ticker!, out var tickerCfg)
+                    ExpectedPercent = tickerByName.TryGetValue(ticker, out var tickerCfg)
                         ? tickerCfg.ExpectedPercent : null,
-                    Qty = netQty,
-                    AvgPrice = GetAvgPrice(g.ToList()),
-                    PurchaseTotal = purchaseTotal,
+                    Qty = position.OpenQty,
+                    AvgPrice = position.OpenAvgPrice,
+                    PurchaseTotal = position.OpenCostBasis,
                     CurrentPrice = currentPrice,
                     // Percent calculated in second pass
                     Percent = 0m
