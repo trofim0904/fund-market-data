@@ -67,4 +67,8 @@ public static class Constants
     public const string DatabaseFileName = "StockMarket.db";
 
     public const string FinnhubApiKeyEnvVar = "FinnhubStockApiKey";
+
+    public const string PriceCacheTtlSecondsEnvVar = "FinnhubPriceCacheTtlSeconds";
+
+    public const int DefaultPriceCacheTtlSeconds = 180;
 }

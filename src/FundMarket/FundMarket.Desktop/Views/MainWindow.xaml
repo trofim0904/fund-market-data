@@ -144,12 +144,27 @@
                                             Style="{StaticResource IconSecondaryButton}"
                                             Command="{Binding ReloadTickersCommand}"
                                             Margin="0,0,6,0"
-                                            ToolTip="Reload Tickers" />
+                                            ToolTip="Reload Tickers (uses cached prices)" />
+                                    <Button Content="Refresh Prices"
+                                            Style="{StaticResource SecondaryButton}"
+                                            Command="{Binding RefreshPricesCommand}"
+                                            Margin="0,0,6,0"
+                                            ToolTip="Clear price cache and fetch live prices from Finnhub" />
                                     <Button Content="CSV"
                                             Style="{StaticResource SecondaryButton}"
                                             Command="{Binding ExportTickersAsCsvCommand}"
                                             ToolTip="Export tickers as CSV" />
                                 </StackPanel>
+
+                                <!-- Middle: Price freshness -->
+                                <TextBlock Grid.Column="1"
+                                           Margin="12,0"
+                                           VerticalAlignment="Center"
+                                           FontSize="11"
+                                           Foreground="{StaticResource Brush.TextSecondary}"
+                                           Visibility="{Binding PricesUpdatedAt, Converter={StaticResource NotNullToVisibility}}"
+                                           Text="{Binding PricesUpdatedAt, StringFormat='Prices as of {0:HH:mm:ss}'}"
+                                           ToolTip="Fetch time of the oldest cached price shown" />
 
                                 <!-- Right: Row Actions -->
                                 <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
@@ -818,11 +833,26 @@
                                     </StackPanel>
                                 </Border>
                             </StackPanel>
-                            <Button Grid.Column="1"
-                                    Content="Load Assets"
-                                    MinWidth="112"
-                                    IsEnabled="{Binding IsNotLoading}"
-                                    Command="{Binding SeeBoughtAssetsCommand}" />
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Margin="0,0,10,0"
+                                           VerticalAlignment="Center"
+                                           FontSize="11"
+                                           Foreground="{StaticResource Brush.TextSecondary}"
+                                           Visibility="{Binding PricesUpdatedAt, Converter={StaticResource NotNullToVisibility}}"
+                                           Text="{Binding PricesUpdatedAt, StringFormat='Prices as of {0:HH:mm:ss}'}"
+                                           ToolTip="Fetch time of the oldest cached price shown" />
+                                <Button Content="Force Refresh"
+                                        Style="{StaticResource SecondaryButton}"
+                                        Margin="0,0,6,0"
+                                        IsEnabled="{Binding IsNotLoading}"
+                                        Command="{Binding RefreshBoughtAssetsPricesCommand}"
+                                        ToolTip="Clear price cache and load assets with live prices from Finnhub" />
+                                <Button Content="Load Assets"
+                                        MinWidth="112"
+                                        IsEnabled="{Binding IsNotLoading}"
+                                        Command="{Binding SeeBoughtAssetsCommand}"
+                                        ToolTip="Load assets (uses cached prices)" />
+                            </StackPanel>
                         </Grid>
                     </Grid>
                 </Border>

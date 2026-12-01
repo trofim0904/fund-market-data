@@ -10,6 +10,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FundMarket.Core", "FundMark
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FundMarket.Desktop", "FundMarket.Desktop\FundMarket.Desktop.csproj", "{3C35B035-346D-4EBB-A627-51AED9BA86C0}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FundMarket.Reader.Tests", "FundMarket.Reader.Tests\FundMarket.Reader.Tests.csproj", "{408135EB-D5E0-4617-847E-A9B917803E2F}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -36,5 +38,9 @@ Global
 		{3C35B035-346D-4EBB-A627-51AED9BA86C0}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{3C35B035-346D-4EBB-A627-51AED9BA86C0}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{3C35B035-346D-4EBB-A627-51AED9BA86C0}.Release|Any CPU.Build.0 = Release|Any CPU
+		{408135EB-D5E0-4617-847E-A9B917803E2F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{408135EB-D5E0-4617-847E-A9B917803E2F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{408135EB-D5E0-4617-847E-A9B917803E2F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{408135EB-D5E0-4617-847E-A9B917803E2F}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

@@ -12,7 +12,8 @@ await using StockMarketContext context = new StockMarketContext(optionsBuilder.O
 DatabaseInitializer.EnsureInitialized(context);
 IUnitOfWork unitOfWork = new UnitOfWork(context);
 // ReSharper disable once UnusedVariable
-IAssetReader reader = new FinnhubStockReader(apiKey);
+IAssetReader reader = new CachedAssetReader(new FinnhubStockReader(apiKey),
+    PriceCacheSettings.ResolveTimeToLive(Environment.GetEnvironmentVariable(Constants.PriceCacheTtlSecondsEnvVar)));
 // ReSharper disable once UnusedVariable
 IStockService stockService = new StockDataService(unitOfWork, reader);
 
