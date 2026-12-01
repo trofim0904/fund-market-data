@@ -8,6 +8,7 @@ public partial class MainViewModel(
     TickersViewModel tickersViewModel,
     BoughtAssetsViewModel boughtAssetsViewModel,
     RecommendationsViewModel recommendationsViewModel,
+    AISettingsViewModel aiSettingsViewModel,
     BuyViewModel buyViewModel,
     SellViewModel sellViewModel) : BaseViewModel(logger)
 {
@@ -17,6 +18,12 @@ public partial class MainViewModel(
     private BoughtAssetsViewModel _boughtAssetsViewModel = boughtAssetsViewModel;
     [ObservableProperty]
     private RecommendationsViewModel _recommendationsViewModel = recommendationsViewModel;
+    private AISettingsViewModel _aiSettingsViewModel = aiSettingsViewModel;
+    public AISettingsViewModel AISettingsViewModel
+    {
+        get => _aiSettingsViewModel;
+        set => SetProperty(ref _aiSettingsViewModel, value);
+    }
     [ObservableProperty]
     private BuyViewModel _buyViewModel = buyViewModel;
     [ObservableProperty]
@@ -27,6 +34,7 @@ public partial class MainViewModel(
         try
         {
             await TickersViewModel.ReloadTickersAsync();
+            await AISettingsViewModel.InitializeAsync();
             await BuyViewModel.InitializeAsync();
             await SellViewModel.InitializeAsync();
         }

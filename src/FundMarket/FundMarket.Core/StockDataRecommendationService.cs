@@ -20,7 +20,7 @@ public class StockDataRecommendationService(IUnitOfWork unitOfWork, IAssetReader
         return GetAssetRecommendationAsync(amountToInvest, purchases, sales, tickers, assets.ToList(), unpurchased);
     }
 
-    private IEnumerable<AssetRecommendation> GetAssetRecommendationAsync(decimal amountToInvest,
+    private static List<AssetRecommendation> GetAssetRecommendationAsync(decimal amountToInvest,
         List<AssetPurchase> purchases, List<AssetSale> sales, List<Ticker> tickers, List<Asset> assets,
         List<string> unpurchasedTickers)
     {
@@ -32,7 +32,8 @@ public class StockDataRecommendationService(IUnitOfWork unitOfWork, IAssetReader
             var asset = assets.FirstOrDefault(a => a.Ticker == ticker);
             if (asset != null && amountToInvest >= asset.CurrentPrice)
             {
-                AddNewRecommendation(result, asset);
+                var expectedPercent = tickers.FirstOrDefault(t => t.Name == ticker)?.ExpectedPercent;
+                AddNewRecommendation(result, asset, expectedPercent);
                 AddNewItemToSummary(summary, asset);
                 amountToInvest -= asset.CurrentPrice;
             }
@@ -43,7 +44,7 @@ public class StockDataRecommendationService(IUnitOfWork unitOfWork, IAssetReader
         return GetAssetRecommendationAsync(amountToInvest, summary, result);
     }
 
-    private static IEnumerable<AssetRecommendation> GetAssetRecommendationAsync(decimal amountToInvest,
+    private static List<AssetRecommendation> GetAssetRecommendationAsync(decimal amountToInvest,
         List<AssetSummaryItem> summary, List<AssetRecommendation> result)
     {
         // Iteratively recommend assets until no more valid recommendations can be made
@@ -114,11 +115,12 @@ public class StockDataRecommendationService(IUnitOfWork unitOfWork, IAssetReader
         assetSummary.Qty++;
     }
 
-    private static void AddNewRecommendation(List<AssetRecommendation> result, Asset asset)
+    private static void AddNewRecommendation(List<AssetRecommendation> result, Asset asset, decimal? expectedPercent)
     {
-        result.Add(new AssetRecommendation(asset.Ticker, Constants.DefaultReason)
+        result.Add(new AssetRecommendation(asset.Ticker, Messages.DefaultAssetNotBoughtReason)
         {
-            NewAsset = true
+            NewAsset = true,
+            RiskPercent = expectedPercent
         });
     }
     
@@ -134,17 +136,26 @@ public class StockDataRecommendationService(IUnitOfWork unitOfWork, IAssetReader
         var existing = result.FirstOrDefault(r => r.Ticker == assetSummary.Ticker);
         if (existing != null)
         {
-            var newAsset = existing.NewAsset;
-            var reason = newAsset 
-                ? $"{existing.Reason} Expected in portfolio {expectedPercent}%"
+            var expectedSuffix = Messages.ExpectedInPortfolio(expectedPercent);
+            var reason = existing.NewAsset && !existing.Reason.Contains(Messages.ExpectedInPortfolioMarker, StringComparison.Ordinal)
+                ? $"{existing.Reason} {expectedSuffix}"
                 : existing.Reason;
             result.Remove(existing);
-            result.Add(new AssetRecommendation(assetSummary.Ticker, reason, existing.Qty + 1));
+            result.Add(new AssetRecommendation(assetSummary.Ticker, reason, existing.Qty + 1, existing.Action)
+            {
+                NewAsset = existing.NewAsset,
+                RiskPercent = existing.RiskPercent ?? expectedPercent
+            });
         }
         else
         {
-            var reason = $"Current percent in portfolio is {assetSummary.Percent}%, expected {expectedPercent}%";
-            result.Add(new AssetRecommendation(assetSummary.Ticker, reason));
+            var reason = Messages.CurrentVsExpectedPercent(assetSummary.Percent, expectedPercent);
+            result.Add(new AssetRecommendation(assetSummary.Ticker, reason)
+            {
+                RiskPercent = expectedPercent.HasValue && assetSummary.Percent.HasValue
+                    ? expectedPercent.Value - assetSummary.Percent.Value
+                    : expectedPercent
+            });
         }
     }
 }

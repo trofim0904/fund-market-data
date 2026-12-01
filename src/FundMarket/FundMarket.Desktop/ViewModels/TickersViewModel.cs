@@ -53,8 +53,8 @@ public partial class TickersViewModel(IStockService stockService,
         {
             var dialog = new SaveFileDialog
             {
-                Filter = "CSV files (*.csv)|*.csv",
-                FileName = $"tickers-{DateTime.Now:yyyyMMdd-HHmmss}.csv"
+                Filter = Constants.CsvFileFilter,
+                FileName = $"{Constants.TickersCsvFilePrefix}{DateTime.Now.ToString(Constants.TickersCsvDateFormat)}{Constants.CsvFileExtension}"
             };
             if (dialog.ShowDialog() != true)
             {
@@ -123,6 +123,7 @@ public partial class TickersViewModel(IStockService stockService,
             }
             await stockService.UpdateTickerAsync(SelectedTicker.Name,
                 SelectedTicker.ExpectedPercent, SelectedTicker.IsIgnored);
+            UpdateTickerSummaries();
         }
         catch (Exception e)
         {
@@ -147,6 +148,13 @@ public partial class TickersViewModel(IStockService stockService,
         }
     }
 
+    private void UpdateTickerSummaries()
+    {
+        ActiveTickers = new ObservableCollection<Ticker>(Tickers.Where(t => !t.IsIgnored));
+        TotalNotIgnoredPercent = Math.Round(Tickers.Where(t => !t.IsIgnored).Sum(t => t.ExpectedPercent), 2, MidpointRounding.ToEven);
+        TotalNotIgnoredTickers = Tickers.Count(t => !t.IsIgnored);
+    }
+
     private async Task RefreshTickerDataAsync()
     {
         var tickers = (await stockService.GetAllTickersAsync()).ToList();
@@ -164,8 +172,6 @@ public partial class TickersViewModel(IStockService stockService,
             });
         }
         Tickers = new ObservableCollection<Ticker>(mappedTickers);
-        ActiveTickers = new ObservableCollection<Ticker>(mappedTickers.Where(t => t.IsIgnored != true));
-        TotalNotIgnoredPercent = Math.Round(mappedTickers.Where(t => t.IsIgnored != true).Sum(t => t.ExpectedPercent), 2, MidpointRounding.ToEven);
-        TotalNotIgnoredTickers = mappedTickers.Count(t => t.IsIgnored != true);
+        UpdateTickerSummaries();
     }
 }

@@ -11,5 +11,7 @@ public interface IUnitOfWork : IDisposable
     
     public IRepository<AssetSale> SaleRepository { get; } 
 
+    public IRepository<AISettings> AISettingsRepository { get; }
+
     Task<int> SaveChangesAsync();
 }

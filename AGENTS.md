@@ -1,0 +1,50 @@
+This is a C#/.NET application for tracking and analyzing stock market data. The solution is composed of several projects, each with a specific responsibility.
+
+### Architecture
+
+The application follows a layered architecture:
+
+-   **`FundMarket.Desktop`**: The presentation layer, a WPF application that provides the user interface. It uses dependency injection to resolve services. The main window is `MainWindow` and its view model is `MainViewModel` (composing `TickersViewModel`, `BuyViewModel`, `SellViewModel`, `BoughtAssetsViewModel`, `AISettingsViewModel`, and `RecommendationsViewModel`).
+-   **`FundMarket.ConsoleApp`**: A console application, primarily for testing and debugging.
+-   **`FundMarket.Core`**: The business logic layer.
+    -   `IStockService` (`StockDataService`): Manages stock data, including tickers, buy/sell orders, and portfolio summaries.
+    -   `IStockDataRecommendationService` (`StockDataRecommendationService`): Provides recommendations for asset purchases based on a target allocation.
+    -   `IAIRecommendationService` (`AIRecommendationService`): Generates AI-backed buy/sell portfolio recommendations via `IAIProviderFactory` (`AIProviderFactory`) and provider clients (`OpenAIProviderClient`, `GeminiAIProviderClient`, `AnthropicAIProviderClient`).
+-   **`FundMarket.Database`**: The data access layer. It uses Entity Framework Core with a SQLite database (`StockMarket.db`). The `UnitOfWork` and Repository patterns abstract data access, and `DatabaseInitializer` ensures the SQLite schema (including `AISettings`) is created and migrated on startup.
+-   **`FundMarket.Reader`**: A layer for fetching data from external sources.
+    -   `IAssetReader` (`FinnhubStockReader`): Fetches stock data from the Finnhub API. An API key is required and is read from the `FinnhubStockApiKey` environment variable.
+
+### Key Concepts
+
+-   **Tickers**: These are the stock symbols (e.g., "AAPL", "GOOG"). They are stored in the database and have an "expected percent" which is used for portfolio balancing.
+-   **Purchases and Sales**: All buy and sell orders are stored in the database.
+-   **Recommendations**: Supports both target-allocation (`StockDataRecommendationService`) and AI-backed (`AIRecommendationService`) recommendations.
+-   **AI Settings**: Persisted in the SQLite `AISettings` table via `IAISettingsService` (`DbAISettingsService`).
+
+### Coding Style
+
+-   Do not add empty lines inside method bodies. Keep statements inside methods compact without blank separator lines.
+
+### Development Workflow
+
+-   **Building**: The solution can be built using Visual Studio or the `dotnet build` command.
+-   **Database**: The application uses a SQLite database named `StockMarket.db`. This file will be created and initialized in the output directory on startup.
+-   **API Key**: To run the application, you need a Finnhub API key. You must set the `FinnhubStockApiKey` environment variable to your key.
+
+### Important Files
+
+-   `src/FundMarket/FundMarket.Desktop/App.xaml.cs`: The entry point for the WPF application, where services and database initialization are configured.
+-   `src/FundMarket/FundMarket.Core/IStockService.cs`: Defines the contract for managing stock data.
+-   `src/FundMarket/FundMarket.Core/IStockDataRecommendationService.cs`: Defines the contract for target-allocation recommendations.
+-   `src/FundMarket/FundMarket.Core/IAIRecommendationService.cs`: Defines the contract for AI-backed recommendations and provider connection tests.
+-   `src/FundMarket/FundMarket.Database/StockMarketContext.cs` & `DatabaseInitializer.cs`: The Entity Framework `DbContext` and startup schema initializer.
+-   `src/FundMarket/FundMarket.Reader/Logic/FinnhubStockReader.cs`: The implementation for fetching data from Finnhub.
+
+### How to run the project
+
+To run the project, you need to set the `FinnhubStockApiKey` environment variable and then run the `FundMarket.Desktop` project.
+
+```powershell
+$env:FinnhubStockApiKey = "YOUR_API_KEY"
+dotnet run --project src/FundMarket/FundMarket.Desktop/FundMarket.Desktop.csproj
+```

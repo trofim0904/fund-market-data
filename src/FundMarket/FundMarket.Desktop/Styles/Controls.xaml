@@ -121,12 +121,14 @@
                                  Style="{x:Null}"
                                  Background="Transparent"
                                  Foreground="{TemplateBinding Foreground}"
+                                 CaretBrush="{StaticResource Brush.Primary}"
+                                 BorderThickness="0"
                                  Focusable="True"
                                  Visibility="Hidden"
                                  IsReadOnly="{TemplateBinding IsReadOnly}"
-                                 Margin="{TemplateBinding Padding}"
+                                 Margin="8,0,28,0"
                                  VerticalAlignment="Center"
-                                 HorizontalAlignment="Left"/>
+                                 HorizontalAlignment="Stretch"/>
                         <Popup x:Name="Popup"
                                Placement="Bottom"
                                IsOpen="{TemplateBinding IsDropDownOpen}"
@@ -191,6 +193,7 @@
     <!-- PasswordBox -->
     <Style TargetType="PasswordBox">
         <Setter Property="Background" Value="{StaticResource Brush.Surface}"/>
+        <Setter Property="Foreground" Value="{StaticResource Brush.Text}"/>
         <Setter Property="BorderBrush" Value="{StaticResource Brush.Border}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Padding" Value="8"/>
@@ -201,7 +204,8 @@
                     <Border Background="{TemplateBinding Background}"
                             BorderBrush="{TemplateBinding BorderBrush}"
                             BorderThickness="{TemplateBinding BorderThickness}"
-                            CornerRadius="4">
+                            CornerRadius="4"
+                            Padding="{TemplateBinding Padding}">
                         <ScrollViewer x:Name="PART_ContentHost"/>
                     </Border>
                 </ControlTemplate>

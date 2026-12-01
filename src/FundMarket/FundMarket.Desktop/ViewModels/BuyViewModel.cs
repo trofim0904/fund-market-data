@@ -10,13 +10,13 @@ namespace FundMarket.Desktop.ViewModels;
 
 public partial class BuyViewModel(IStockService stockService, ILogger<BuyViewModel> logger) : BaseViewModel(logger)
 {
-    [ObservableProperty] 
+    [ObservableProperty]
     private BuyOrder _buyOrder = new();
-    
-    [ObservableProperty] 
-    private BuyOrder _selectedHistoricalBuyOrder = new();
-    
-    [ObservableProperty] 
+
+    [ObservableProperty]
+    private BuyOrder? _selectedHistoricalBuyOrder;
+
+    [ObservableProperty]
     private ObservableCollection<BuyOrder> _buyOrders = [];
 
     [RelayCommand]
@@ -24,11 +24,23 @@ public partial class BuyViewModel(IStockService stockService, ILogger<BuyViewMod
     {
         try
         {
-            await stockService.BuyAssetAsync(BuyOrder.Asset.ToUpper(), BuyOrder.Qty, BuyOrder.Price, BuyOrder.Date);
-            BuyOrders.Insert(0, BuyOrder);
+            if (string.IsNullOrWhiteSpace(BuyOrder.Asset))
+            {
+                throw new InvalidOperationException(Messages.SelectAssetRequired);
+            }
+            if (BuyOrder.Qty <= decimal.Zero)
+            {
+                throw new InvalidOperationException(Messages.QuantityMustBePositive);
+            }
+            if (BuyOrder.Price < decimal.Zero)
+            {
+                throw new InvalidOperationException(Messages.PriceCannotBeNegative);
+            }
+            await stockService.BuyAssetAsync(BuyOrder.Asset.Trim().ToUpperInvariant(), BuyOrder.Qty, BuyOrder.Price, BuyOrder.Date);
+            await InitializeAsync();
             BuyOrder = new BuyOrder
             {
-                Status = "Completed",
+                Status = Messages.OrderCompletedStatus,
                 Date = DateTime.Now
             };
         }
@@ -56,30 +68,40 @@ public partial class BuyViewModel(IStockService stockService, ILogger<BuyViewMod
     }
 
     [RelayCommand]
-    private async Task DeleteHistoricalBuyOrderAsync()
+    private async Task DeleteHistoricalBuyOrderAsync(BuyOrder? order)
     {
         try
         {
-            await stockService.DeleteBuyAssetOrder(SelectedHistoricalBuyOrder.Id);
-            BuyOrders.Remove(SelectedHistoricalBuyOrder);
+            var target = order ?? SelectedHistoricalBuyOrder;
+            if (target == null || target.Id == Guid.Empty)
+            {
+                return;
+            }
+            await stockService.DeleteBuyAssetOrder(target.Id);
+            BuyOrders.Remove(target);
         }
         catch (Exception e)
         {
             HandleError(e);
         }
     }
-    
+
     [RelayCommand]
-    private async Task SaveHistoricalBuyOrderAsync()
+    private async Task SaveHistoricalBuyOrderAsync(BuyOrder? order)
     {
         try
         {
+            var target = order ?? SelectedHistoricalBuyOrder;
+            if (target == null || target.Id == Guid.Empty)
+            {
+                return;
+            }
             await stockService.UpdateBuyAssetOrder(
-                SelectedHistoricalBuyOrder.Id,
-                SelectedHistoricalBuyOrder.Asset.ToUpper(),
-                SelectedHistoricalBuyOrder.Qty,
-                SelectedHistoricalBuyOrder.Price,
-                SelectedHistoricalBuyOrder.Date);
+                target.Id,
+                target.Asset.Trim().ToUpperInvariant(),
+                target.Qty,
+                target.Price,
+                target.Date);
         }
         catch (Exception e)
         {

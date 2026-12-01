@@ -43,7 +43,7 @@ public class StockDataService(IUnitOfWork unitOfWork, IAssetReader reader) : ISt
         }
         else
         {
-            throw new Exception("Ticker not found.");
+            throw new Exception(Messages.TickerNotFound);
         }
     }
 
@@ -64,7 +64,7 @@ public class StockDataService(IUnitOfWork unitOfWork, IAssetReader reader) : ISt
         }
         else
         {
-            throw new Exception("Ticker not found.");
+            throw new Exception(Messages.TickerNotFound);
         }
     }
 
@@ -78,7 +78,7 @@ public class StockDataService(IUnitOfWork unitOfWork, IAssetReader reader) : ISt
         }
         else
         {
-            throw new Exception("Ticker not found.");
+            throw new Exception(Messages.TickerNotFound);
         }
     }
 
@@ -114,7 +114,7 @@ public class StockDataService(IUnitOfWork unitOfWork, IAssetReader reader) : ISt
         }
         else
         {
-            throw new Exception("Ticker not found.");
+            throw new Exception(Messages.TickerNotFound);
         }
     }
 
@@ -153,13 +153,13 @@ public class StockDataService(IUnitOfWork unitOfWork, IAssetReader reader) : ISt
     {
         if (string.IsNullOrWhiteSpace(name))
         {
-            throw new Exception("Ticker not found.");
+            throw new Exception(Messages.TickerNotFound);
         }
         var ticker = name.Trim().ToUpper();
         var tickerExists = unitOfWork.TickerRepository.Get(t => t.Name == ticker).Any();
         if (!tickerExists)
         {
-            throw new Exception("Ticker not found.");
+            throw new Exception(Messages.TickerNotFound);
         }
         var asset = await reader.GetAssetAsync(ticker);
         return asset.CurrentPrice;

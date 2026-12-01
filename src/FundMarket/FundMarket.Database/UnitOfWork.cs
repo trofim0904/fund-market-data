@@ -11,6 +11,8 @@ public class UnitOfWork(StockMarketContext stockMarketContext) : IUnitOfWork
 
     public IRepository<AssetSale> SaleRepository { get; } = new Repository<AssetSale>(stockMarketContext);
 
+    public IRepository<AISettings> AISettingsRepository { get; } = new Repository<AISettings>(stockMarketContext);
+
     public async Task<int> SaveChangesAsync() => await stockMarketContext.SaveChangesAsync();
 
     public void Dispose() => stockMarketContext.Dispose();

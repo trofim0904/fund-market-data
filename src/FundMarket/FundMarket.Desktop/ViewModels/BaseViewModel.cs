@@ -1,3 +1,4 @@
+using System.Net.Http;
 using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Extensions.Logging;
@@ -8,10 +9,12 @@ public abstract class BaseViewModel(ILogger logger) : ObservableObject
 {
     protected void HandleError(Exception ex)
     {
-        const string? errorOccured = "An error occured.";
-        logger.LogError(ex, errorOccured);
+        logger.LogError(ex, Messages.GenericErrorOccurredLog);
+        var userMessage = ex is InvalidOperationException or ArgumentException or HttpRequestException
+            ? ex.Message
+            : Messages.GenericErrorMessage;
         MessageBox.Show(
-            "Something went wrong while processing the request.",
-            "Application Error", MessageBoxButton.OK, MessageBoxImage.Error);
+            userMessage,
+            Messages.ApplicationErrorTitle, MessageBoxButton.OK, MessageBoxImage.Error);
     }
 }

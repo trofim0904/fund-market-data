@@ -10,13 +10,13 @@ namespace FundMarket.Desktop.ViewModels;
 
 public partial class SellViewModel(IStockService stockService, ILogger<SellViewModel> logger) : BaseViewModel(logger)
 {
-    [ObservableProperty] 
+    [ObservableProperty]
     private SellOrder _sellOrder = new();
-    
-    [ObservableProperty] 
-    private SellOrder _selectedHistoricalSellOrder = new();
-    
-    [ObservableProperty] 
+
+    [ObservableProperty]
+    private SellOrder? _selectedHistoricalSellOrder;
+
+    [ObservableProperty]
     private ObservableCollection<SellOrder> _sellOrders = [];
 
     [RelayCommand]
@@ -24,11 +24,23 @@ public partial class SellViewModel(IStockService stockService, ILogger<SellViewM
     {
         try
         {
-            await stockService.SellAssetAsync(SellOrder.Asset.ToUpper(), SellOrder.Qty, SellOrder.Price, SellOrder.Date);
-            SellOrders.Insert(0, SellOrder);
+            if (string.IsNullOrWhiteSpace(SellOrder.Asset))
+            {
+                throw new InvalidOperationException(Messages.SelectAssetRequired);
+            }
+            if (SellOrder.Qty <= decimal.Zero)
+            {
+                throw new InvalidOperationException(Messages.QuantityMustBePositive);
+            }
+            if (SellOrder.Price < decimal.Zero)
+            {
+                throw new InvalidOperationException(Messages.PriceCannotBeNegative);
+            }
+            await stockService.SellAssetAsync(SellOrder.Asset.Trim().ToUpperInvariant(), SellOrder.Qty, SellOrder.Price, SellOrder.Date);
+            await InitializeAsync();
             SellOrder = new SellOrder
             {
-                Status = "Completed",
+                Status = Messages.OrderCompletedStatus,
                 Date = DateTime.Now
             };
         }
@@ -54,32 +66,42 @@ public partial class SellViewModel(IStockService stockService, ILogger<SellViewM
             HandleError(e);
         }
     }
-    
+
     [RelayCommand]
-    private async Task DeleteHistoricalSellOrderAsync()
+    private async Task DeleteHistoricalSellOrderAsync(SellOrder? order)
     {
         try
         {
-            await stockService.DeleteSellAssetOrder(SelectedHistoricalSellOrder.Id);
-            SellOrders.Remove(SelectedHistoricalSellOrder);
+            var target = order ?? SelectedHistoricalSellOrder;
+            if (target == null || target.Id == Guid.Empty)
+            {
+                return;
+            }
+            await stockService.DeleteSellAssetOrder(target.Id);
+            SellOrders.Remove(target);
         }
         catch (Exception e)
         {
             HandleError(e);
         }
     }
-    
+
     [RelayCommand]
-    private async Task SaveHistoricalSellOrderAsync()
+    private async Task SaveHistoricalSellOrderAsync(SellOrder? order)
     {
         try
         {
+            var target = order ?? SelectedHistoricalSellOrder;
+            if (target == null || target.Id == Guid.Empty)
+            {
+                return;
+            }
             await stockService.UpdateSellAssetOrder(
-                SelectedHistoricalSellOrder.Id,
-                SelectedHistoricalSellOrder.Asset.ToUpper(),
-                SelectedHistoricalSellOrder.Qty,
-                SelectedHistoricalSellOrder.Price,
-                SelectedHistoricalSellOrder.Date);
+                target.Id,
+                target.Asset.Trim().ToUpperInvariant(),
+                target.Qty,
+                target.Price,
+                target.Date);
         }
         catch (Exception e)
         {
@@ -93,7 +115,7 @@ public partial class SellViewModel(IStockService stockService, ILogger<SellViewM
         SellOrders = new ObservableCollection<SellOrder>(Map(sellOrders.OrderByDescending(o => o.Date)));
     }
 
-    private IEnumerable<SellOrder> Map(IEnumerable<AssetSale> sellOrders)
+    private static IEnumerable<SellOrder> Map(IEnumerable<AssetSale> sellOrders)
     {
         return sellOrders.Select(b => new SellOrder
         {

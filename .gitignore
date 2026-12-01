@@ -332,3 +332,9 @@ ASALocalRun/
 
 # DB File
 src/FundMarket/FundMarket.Database/StockMarket.db
+
+# Published desktop executables in tools/
+tools/*.exe
+tools/StockMarket.db
+tools/log/
+tools/Logs/
