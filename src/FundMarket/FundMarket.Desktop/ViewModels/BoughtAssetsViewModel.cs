@@ -5,11 +5,13 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FundMarket.Core;
 using FundMarket.Core.Models;
+using FundMarket.Reader.Logic;
 using Microsoft.Extensions.Logging;
 
 namespace FundMarket.Desktop.ViewModels;
 
-public partial class BoughtAssetsViewModel(IStockService stockService, ILogger<BoughtAssetsViewModel> logger)
+public partial class BoughtAssetsViewModel(IStockService stockService, IAssetPriceCache priceCache,
+    ILogger<BoughtAssetsViewModel> logger)
     : BaseViewModel(logger)
 {
     public const string OpenHoldingsTab = "OpenHoldings";
@@ -39,6 +41,9 @@ public partial class BoughtAssetsViewModel(IStockService stockService, ILogger<B
 
     [ObservableProperty]
     private string _selectedTimelineMode = TimelineModeAll;
+
+    [ObservableProperty]
+    private DateTime? _pricesUpdatedAt;
 
     public bool IsNotLoading => !IsLoading;
 
@@ -142,7 +147,18 @@ public partial class BoughtAssetsViewModel(IStockService stockService, ILogger<B
     }
 
     [RelayCommand]
-    private async Task SeeBoughtAssetsAsync()
+    private Task SeeBoughtAssetsAsync()
+    {
+        return LoadBoughtAssetsAsync(forceRefresh: false);
+    }
+
+    [RelayCommand]
+    private Task RefreshBoughtAssetsPricesAsync()
+    {
+        return LoadBoughtAssetsAsync(forceRefresh: true);
+    }
+
+    private async Task LoadBoughtAssetsAsync(bool forceRefresh)
     {
         if (IsLoading)
         {
@@ -151,7 +167,12 @@ public partial class BoughtAssetsViewModel(IStockService stockService, ILogger<B
         IsLoading = true;
         try
         {
+            if (forceRefresh)
+            {
+                priceCache.Clear();
+            }
             AssetSummary = await stockService.GetBoughtAssetsAsync();
+            PricesUpdatedAt = priceCache.GetOldestUpdate(AssetSummary.Assets.Select(a => a.Ticker))?.LocalDateTime;
         }
         catch (Exception e)
         {

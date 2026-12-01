@@ -8,13 +8,14 @@ using CommunityToolkit.Mvvm.Input;
 using FundMarket.Core;
 using FundMarket.Core.Models;
 using FundMarket.Desktop.Models;
+using FundMarket.Reader.Logic;
 using Microsoft.Win32;
 using Microsoft.Extensions.Logging;
 
 namespace FundMarket.Desktop.ViewModels;
 
 public partial class TickersViewModel(IStockService stockService, 
-    TickerCsvExporter tickerCsvExporter, ILogger<TickersViewModel> logger) 
+    TickerCsvExporter tickerCsvExporter, IAssetPriceCache priceCache, ILogger<TickersViewModel> logger) 
     : BaseViewModel(logger)
 {
     private ICollectionView? _filteredTickers;
@@ -24,6 +25,9 @@ public partial class TickersViewModel(IStockService stockService,
 
     [ObservableProperty]
     private string _searchText = string.Empty;
+
+    [ObservableProperty]
+    private DateTime? _pricesUpdatedAt;
 
     [ObservableProperty] 
     private ObservableCollection<Ticker> _tickers = [];
@@ -71,6 +75,20 @@ public partial class TickersViewModel(IStockService stockService,
     {
         try
         {
+            await RefreshTickerDataAsync();
+        }
+        catch (Exception e)
+        {
+            HandleError(e);
+        }
+    }
+
+    [RelayCommand]
+    private async Task RefreshPricesAsync()
+    {
+        try
+        {
+            priceCache.Clear();
             await RefreshTickerDataAsync();
         }
         catch (Exception e)
@@ -206,6 +224,7 @@ public partial class TickersViewModel(IStockService stockService,
         }
         Tickers = new ObservableCollection<Ticker>(mappedTickers);
         UpdateTickerSummaries();
+        PricesUpdatedAt = priceCache.GetOldestUpdate(mappedTickers.Where(t => !t.IsIgnored).Select(t => t.Name))?.LocalDateTime;
     }
 
     private ICollectionView CreateFilteredView(ObservableCollection<Ticker> source)

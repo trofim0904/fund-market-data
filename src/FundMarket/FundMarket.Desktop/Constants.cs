@@ -6,6 +6,8 @@ public static class Constants
 
     public const string FinnhubApiKeyEnvVar = Core.Constants.FinnhubApiKeyEnvVar;
 
+    public const string PriceCacheTtlSecondsEnvVar = Core.Constants.PriceCacheTtlSecondsEnvVar;
+
     public const int HttpClientTimeoutSeconds = 90;
 
     public const string LogFileName = "log";

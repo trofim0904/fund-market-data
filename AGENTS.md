@@ -13,6 +13,8 @@ The application follows a layered architecture:
 -   **`FundMarket.Database`**: The data access layer. It uses Entity Framework Core with a SQLite database (`StockMarket.db`). The `UnitOfWork` and Repository patterns abstract data access, and `DatabaseInitializer` ensures the SQLite schema (including `AISettings`) is created and migrated on startup.
 -   **`FundMarket.Reader`**: A layer for fetching data from external sources.
     -   `IAssetReader` (`FinnhubStockReader`): Fetches stock data from the Finnhub API. An API key is required and is read from the `FinnhubStockApiKey` environment variable.
+    -   `CachedAssetReader`: Decorates `FinnhubStockReader` with a thread-safe in-memory TTL price cache and single-flight deduplication of concurrent requests. It is registered as both `IAssetReader` and `IAssetPriceCache` (`Invalidate`/`Clear`/`GetLastUpdated`) so the UI can force-refresh live prices.
+-   **`FundMarket.Reader.Tests`**: xUnit tests for the price caching layer and its settings (no live Finnhub calls).
 
 ### Key Concepts
 
@@ -20,6 +22,7 @@ The application follows a layered architecture:
 -   **Purchases and Sales**: All buy and sell orders are stored in the database.
 -   **Recommendations**: Supports both target-allocation (`StockDataRecommendationService`) and AI-backed (`AIRecommendationService`) recommendations.
 -   **AI Settings**: Persisted in the SQLite `AISettings` table via `IAISettingsService` (`DbAISettingsService`).
+-   **Price Cache**: Quotes are cached per normalized ticker for `FinnhubPriceCacheTtlSeconds` seconds (default 180, `0` disables caching). Only successful, non-zero prices are cached. **Refresh Prices** (Tickers) and **Force Refresh** (Totals) clear the cache.
 
 ### Coding Style
 
@@ -28,6 +31,7 @@ The application follows a layered architecture:
 ### Development Workflow
 
 -   **Building**: The solution can be built using Visual Studio or the `dotnet build` command.
+-   **Testing**: Run `dotnet test src/FundMarket/FundMarket.sln`.
 -   **Database**: The application uses a SQLite database named `StockMarket.db`. This file will be created and initialized in the output directory on startup.
 -   **API Key**: To run the application, you need a Finnhub API key. You must set the `FinnhubStockApiKey` environment variable to your key.
 
@@ -39,6 +43,7 @@ The application follows a layered architecture:
 -   `src/FundMarket/FundMarket.Core/IAIRecommendationService.cs`: Defines the contract for AI-backed recommendations and provider connection tests.
 -   `src/FundMarket/FundMarket.Database/StockMarketContext.cs` & `DatabaseInitializer.cs`: The Entity Framework `DbContext` and startup schema initializer.
 -   `src/FundMarket/FundMarket.Reader/Logic/FinnhubStockReader.cs`: The implementation for fetching data from Finnhub.
+-   `src/FundMarket/FundMarket.Reader/Logic/CachedAssetReader.cs`: The in-memory price cache decorator for `IAssetReader`.
 
 ### How to run the project
 

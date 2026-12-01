@@ -36,7 +36,11 @@ public partial class App
         services.AddScoped<IAIProviderFactory, AIProviderFactory>();
         services.AddScoped<IAIRecommendationService, AIRecommendationService>();
         services.AddSingleton<TickerCsvExporter>();
-        services.AddSingleton<IAssetReader>(_ => new FinnhubStockReader(Environment.GetEnvironmentVariable(Constants.FinnhubApiKeyEnvVar)));
+        services.AddSingleton(_ => new FinnhubStockReader(Environment.GetEnvironmentVariable(Constants.FinnhubApiKeyEnvVar)));
+        services.AddSingleton(sp => new CachedAssetReader(sp.GetRequiredService<FinnhubStockReader>(),
+            PriceCacheSettings.ResolveTimeToLive(Environment.GetEnvironmentVariable(Constants.PriceCacheTtlSecondsEnvVar))));
+        services.AddSingleton<IAssetReader>(sp => sp.GetRequiredService<CachedAssetReader>());
+        services.AddSingleton<IAssetPriceCache>(sp => sp.GetRequiredService<CachedAssetReader>());
         services.AddSingleton<HttpClient>(_ => new HttpClient
         {
             Timeout = TimeSpan.FromSeconds(Constants.HttpClientTimeoutSeconds)
