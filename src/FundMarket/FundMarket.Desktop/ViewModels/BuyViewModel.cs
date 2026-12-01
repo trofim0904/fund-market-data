@@ -1,4 +1,6 @@
 using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Windows.Data;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using FundMarket.Core;
@@ -10,6 +12,8 @@ namespace FundMarket.Desktop.ViewModels;
 
 public partial class BuyViewModel(IStockService stockService, ILogger<BuyViewModel> logger) : BaseViewModel(logger)
 {
+    private ICollectionView? _filteredBuyOrders;
+
     [ObservableProperty]
     private BuyOrder _buyOrder = new();
 
@@ -18,6 +22,53 @@ public partial class BuyViewModel(IStockService stockService, ILogger<BuyViewMod
 
     [ObservableProperty]
     private ObservableCollection<BuyOrder> _buyOrders = [];
+
+    [ObservableProperty]
+    private string _searchText = string.Empty;
+
+    [ObservableProperty]
+    private decimal _totalPurchased;
+
+    public ICollectionView FilteredBuyOrders
+    {
+        get
+        {
+            _filteredBuyOrders ??= CreateFilteredView(BuyOrders);
+            return _filteredBuyOrders;
+        }
+    }
+
+    partial void OnBuyOrdersChanged(ObservableCollection<BuyOrder> value)
+    {
+        _filteredBuyOrders = CreateFilteredView(value);
+        OnPropertyChanged(nameof(FilteredBuyOrders));
+        RecalculateTotalPurchased();
+    }
+
+    partial void OnSearchTextChanged(string value)
+    {
+        RefreshFilteredView();
+        RecalculateTotalPurchased();
+    }
+
+    [RelayCommand]
+    private void ClearSearch()
+    {
+        SearchText = string.Empty;
+    }
+
+    [RelayCommand]
+    private async Task ReloadBuyOrdersAsync()
+    {
+        try
+        {
+            await InitializeAsync();
+        }
+        catch (Exception e)
+        {
+            HandleError(e);
+        }
+    }
 
     [RelayCommand]
     private async Task BuyAssetAsync()
@@ -79,6 +130,7 @@ public partial class BuyViewModel(IStockService stockService, ILogger<BuyViewMod
             }
             await stockService.DeleteBuyAssetOrder(target.Id);
             BuyOrders.Remove(target);
+            RecalculateTotalPurchased();
         }
         catch (Exception e)
         {
@@ -102,6 +154,7 @@ public partial class BuyViewModel(IStockService stockService, ILogger<BuyViewMod
                 target.Qty,
                 target.Price,
                 target.Date);
+            RecalculateTotalPurchased();
         }
         catch (Exception e)
         {
@@ -121,5 +174,46 @@ public partial class BuyViewModel(IStockService stockService, ILogger<BuyViewMod
         {
             Id = b.Id, Asset = b.Ticker!, Date = b.Date, Qty = b.Qty, Price = b.Price
         });
+    }
+
+    private ICollectionView CreateFilteredView(ObservableCollection<BuyOrder> source)
+    {
+        var view = CollectionViewSource.GetDefaultView(source);
+        view.Filter = FilterBuyOrder;
+        return view;
+    }
+
+    private bool FilterBuyOrder(object item)
+    {
+        if (string.IsNullOrWhiteSpace(SearchText))
+        {
+            return true;
+        }
+        return item is BuyOrder order && order.Asset.Contains(SearchText.Trim(), StringComparison.OrdinalIgnoreCase);
+    }
+
+    private void RefreshFilteredView()
+    {
+        var view = FilteredBuyOrders;
+        if (view is IEditableCollectionView editableView)
+        {
+            if (editableView.IsEditingItem)
+            {
+                editableView.CommitEdit();
+            }
+            if (editableView.IsAddingNew)
+            {
+                editableView.CommitNew();
+            }
+        }
+        view.Refresh();
+    }
+
+    private void RecalculateTotalPurchased()
+    {
+        TotalPurchased = Math.Round(
+            FilteredBuyOrders.Cast<BuyOrder>().Sum(order => order.Qty * order.Price),
+            2,
+            MidpointRounding.ToEven);
     }
 }

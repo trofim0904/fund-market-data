@@ -168,22 +168,33 @@ public class StockDataService(IUnitOfWork unitOfWork, IAssetReader reader) : ISt
     public Task<AssetsSummary> GetBoughtAssetsAsync()
     {
         var tickers = unitOfWork.TickerRepository.Get(t => t.IsIgnored != true).GetWithExpectedPercent();
-        var tickerNames = tickers.Select(t => t.Name);
-        var purchases = unitOfWork.PurchaseRepository.Get(p => tickerNames.Contains(p.Ticker)).ToList();
-        return GetBoughtAssetsAsync(tickers, tickerNames, purchases);
+        var tickerNames = tickers.Select(t => t.Name).ToHashSet();
+        var allPurchases = unitOfWork.PurchaseRepository.Get().ToList();
+        var allSales = unitOfWork.SaleRepository.Get().ToList();
+        return GetBoughtAssetsAsync(tickers, tickerNames, allPurchases, allSales);
     }
 
-    private async Task<AssetsSummary> GetBoughtAssetsAsync(List<Ticker> tickers, IEnumerable<string> tickerNames,
-        List<AssetPurchase> purchases)
+    private async Task<AssetsSummary> GetBoughtAssetsAsync(List<Ticker> tickers, HashSet<string> tickerNames,
+        List<AssetPurchase> allPurchases, List<AssetSale> allSales)
     {
-        if (purchases.Count == 0)
+        var totalPurchase = Math.Round(allPurchases.Sum(p => p.Qty * p.Price), 2, MidpointRounding.ToEven);
+        var totalSell = Math.Round(allSales.Sum(s => s.Qty * s.Price), 2, MidpointRounding.ToEven);
+        var activePurchases = allPurchases.Where(p => p.Ticker != null && tickerNames.Contains(p.Ticker)).ToList();
+        if (activePurchases.Count == 0)
         {
-            return new AssetsSummary();
+            return new AssetsSummary
+            {
+                TotalPurchase = totalPurchase,
+                TotalSell = totalSell
+            };
         }
-        var sales = unitOfWork.SaleRepository.Get(p => tickerNames.Contains(p.Ticker)).ToList();
+        var activeSales = allSales.Where(s => s.Ticker != null && tickerNames.Contains(s.Ticker)).ToList();
         var assets = await reader.GetAssetsAsync(tickers.Select(t => t.Name));
-        var assetSummaries = Utilities.CreateAssetSummary(purchases, sales, tickers, assets.ToList());
-        return GetBoughtAssetsAsync(assetSummaries);
+        var assetSummaries = Utilities.CreateAssetSummary(activePurchases, activeSales, tickers, assets.ToList());
+        var result = GetBoughtAssetsAsync(assetSummaries);
+        result.TotalPurchase = totalPurchase;
+        result.TotalSell = totalSell;
+        return result;
     }
 
     private AssetsSummary GetBoughtAssetsAsync(IEnumerable<AssetSummaryItem> assetSummaries)
