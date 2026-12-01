@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:helpers="clr-namespace:FundMarket.Desktop.Helpers"
         Title="Stock Market Dashboard"
         Height="600" Width="900"
         Icon="/Assets/icon.ico"
@@ -430,32 +431,160 @@
                     </StackPanel>
                 </Grid>
             </TabItem>
+            <TabItem Header="AI Setup">
+                <Grid Margin="16" DataContext="{Binding AISettingsViewModel}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
 
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="180"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
 
+                    <TextBlock Grid.Row="0" Grid.ColumnSpan="2"
+                               Text="Configure the AI provider used for portfolio recommendations"
+                               FontWeight="SemiBold"
+                               FontSize="16"
+                               Margin="0,0,0,12"/>
+
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Provider" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,8"/>
+                    <ComboBox Grid.Row="1" Grid.Column="1"
+                              ItemsSource="{Binding Providers}"
+                              SelectedItem="{Binding SelectedProvider, UpdateSourceTrigger=PropertyChanged}"
+                              IsEnabled="{Binding IsNotBusy}"
+                              Margin="0,0,0,8"/>
+
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Model" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,8"/>
+                    <ComboBox Grid.Row="2" Grid.Column="1"
+                              IsEditable="True"
+                              ItemsSource="{Binding Models}"
+                              Text="{Binding SelectedModel, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                              IsEnabled="{Binding IsNotBusy}"
+                              ToolTip="Select a preset model or type any supported model ID"
+                              Margin="0,0,0,8"/>
+
+                    <TextBlock Grid.Row="3" Grid.Column="0" Text="API Key" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,8"/>
+                    <Grid Grid.Row="3" Grid.Column="1" Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <PasswordBox Grid.Column="0"
+                                     helpers:PasswordBoxHelper.BoundPassword="{Binding ApiKey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                     IsEnabled="{Binding IsNotBusy}">
+                            <PasswordBox.Style>
+                                <Style TargetType="PasswordBox" BasedOn="{StaticResource {x:Type PasswordBox}}">
+                                    <Setter Property="Visibility" Value="Visible"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsApiKeyVisible}" Value="True">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </PasswordBox.Style>
+                        </PasswordBox>
+
+                        <TextBox Grid.Column="0"
+                                 Text="{Binding ApiKey, UpdateSourceTrigger=PropertyChanged}"
+                                 IsEnabled="{Binding IsNotBusy}">
+                            <TextBox.Style>
+                                <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsApiKeyVisible}" Value="True">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBox.Style>
+                        </TextBox>
+
+                        <CheckBox Grid.Column="1"
+                                  Content="Show"
+                                  IsChecked="{Binding IsApiKeyVisible}"
+                                  VerticalAlignment="Center"
+                                  Margin="12,0,0,0"/>
+                    </Grid>
+
+                    <TextBlock Grid.Row="4" Grid.Column="0" Text="Risk Tolerance (%)" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,8"/>
+                    <TextBox Grid.Row="4" Grid.Column="1"
+                             Text="{Binding RiskTolerancePercent, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:N2}}"
+                             IsEnabled="{Binding IsNotBusy}"
+                             ToolTip="Allowed range: 0 to 100"
+                             Margin="0,0,0,12"/>
+
+                    <StackPanel Grid.Row="5" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                        <TextBlock Text="{Binding Status}" VerticalAlignment="Center" Margin="0,0,12,0">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Foreground" Value="{StaticResource Brush.Success}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding IsBusy}" Value="True">
+                                            <Setter Property="Foreground" Value="{StaticResource Brush.TextSecondary}"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding IsStatusError}" Value="True">
+                                            <Setter Property="Foreground" Value="{StaticResource Brush.Error}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <Button Content="Test Model"
+                                Command="{Binding TestModelConnectionCommand}"
+                                Padding="16,6"
+                                Margin="0,0,8,0"/>
+                        <Button Content="Save AI Settings"
+                                Command="{Binding SaveAISettingsCommand}"
+                                Padding="16,6"/>
+                    </StackPanel>
+                </Grid>
+            </TabItem>
 
             <TabItem Header="Recommendations">
                 <Grid Margin="16" DataContext="{Binding RecommendationsViewModel}">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
-                        <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
-                    
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="Auto"/>
-                    </Grid.ColumnDefinitions>
 
-                    <TextBox Grid.Row="0" Grid.Column="1"
-                             Margin="0,0,8,0"
-                             Text="{Binding AmountToInvest, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:N2}}"/>
-                    <Button Grid.Row="0" Grid.Column="2"
-                            Content="Recommend Assets"
-                            Margin="0,0,0,0"
-                            Command="{Binding RecommendAssetsCommand}" />
+                    <Grid Grid.Row="0" Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
 
-                    <Border Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3" Margin="0,16,0,0">
+                        <TextBlock Grid.Column="0"
+                                   Text="{Binding Status}"
+                                   Foreground="{StaticResource Brush.TextSecondary}"
+                                   VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis"
+                                   Margin="0,0,12,0"/>
+
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+                            <TextBlock Text="Type" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <ComboBox Width="140"
+                                      Margin="0,0,16,0"
+                                      IsEnabled="{Binding IsNotBusy}"
+                                      ItemsSource="{Binding RecommendationTypes}"
+                                      SelectedItem="{Binding SelectedRecommendationType}"/>
+                            <TextBlock Text="Amount" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                            <TextBox Width="140"
+                                     Margin="0,0,16,0"
+                                     IsEnabled="{Binding IsNotBusy}"
+                                     Text="{Binding AmountToInvest, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:N2}}"/>
+                            <Button Content="Recommend Assets"
+                                    Command="{Binding RecommendAssetsCommand}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Border Grid.Row="1" Margin="0,0,0,0">
                         <DataGrid ItemsSource="{Binding Recommendations}"
                                   AutoGenerateColumns="False"
                                   IsReadOnly="True"
@@ -468,9 +597,18 @@
                             
                             <DataGrid.Columns>
                                 <DataGridCheckBoxColumn Header="New" Binding="{Binding NewAsset, UpdateSourceTrigger=PropertyChanged}" Width="Auto" />
+                                <DataGridTextColumn Header="Action" Binding="{Binding Action, UpdateSourceTrigger=PropertyChanged}" Width="Auto" />
                                 <DataGridTextColumn Header="Name" Binding="{Binding Ticker, UpdateSourceTrigger=PropertyChanged}" Width="Auto" />
                                 <DataGridTextColumn Header="Qty" Binding="{Binding Qty, UpdateSourceTrigger=PropertyChanged}" Width="Auto" />
-                                <DataGridTextColumn Header="Reason" Binding="{Binding Reason, UpdateSourceTrigger=PropertyChanged}" Width="*" />
+                                <DataGridTextColumn Header="Risk %" Binding="{Binding RiskPercent, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:N2}}" Width="Auto" />
+                                <DataGridTextColumn Header="Reason" Binding="{Binding Reason, UpdateSourceTrigger=PropertyChanged}" Width="*">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="TextWrapping" Value="Wrap"/>
+                                            <Setter Property="VerticalAlignment" Value="Center"/>
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
                             </DataGrid.Columns>
                         </DataGrid>
                     </Border>

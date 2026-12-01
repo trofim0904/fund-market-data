@@ -15,4 +15,10 @@ public partial class Recommendation : ObservableObject
 
     [ObservableProperty]
     private bool _newAsset;
+
+    [ObservableProperty]
+    private string _action = Constants.BuyAction;
+
+    [ObservableProperty]
+    private decimal? _riskPercent;
 }

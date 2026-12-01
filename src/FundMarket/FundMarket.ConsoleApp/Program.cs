@@ -4,10 +4,12 @@ using FundMarket.Reader.Logic;
 using Microsoft.EntityFrameworkCore;
 
 // setup for testing
-string? apiKey = Environment.GetEnvironmentVariable("FinnhubStockApiKey");
+string? apiKey = Environment.GetEnvironmentVariable(Constants.FinnhubApiKeyEnvVar);
 DbContextOptionsBuilder optionsBuilder = new();
-optionsBuilder.UseSqlite("Data Source=StockMarket.db");
+var dbPath = Path.Combine(AppContext.BaseDirectory, Constants.DatabaseFileName);
+optionsBuilder.UseSqlite($"Data Source={dbPath}");
 await using StockMarketContext context = new StockMarketContext(optionsBuilder.Options);
+DatabaseInitializer.EnsureInitialized(context);
 IUnitOfWork unitOfWork = new UnitOfWork(context);
 // ReSharper disable once UnusedVariable
 IAssetReader reader = new FinnhubStockReader(apiKey);
