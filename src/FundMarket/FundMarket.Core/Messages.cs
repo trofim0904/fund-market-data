@@ -10,6 +10,14 @@ public static class Messages
 
     public const string TickerNotFound = "Ticker not found.";
 
+    public const string TickerRequired = "Ticker symbol is required.";
+
+    public const string UnsupportedRecommendationAction = "Recommendation action must be Buy or Sell.";
+
+    public const string QuantityMustBePositive = "Quantity must be greater than zero.";
+
+    public const string PriceCannotBeNegative = "Price cannot be negative.";
+
     public const string AmountToInvestNegative = "Amount to invest cannot be negative.";
 
     public const string AIProviderNotConfigured = "AI provider is not configured.";
@@ -29,27 +37,40 @@ public static class Messages
     public const string AnthropicNoTextContent = "Anthropic response did not contain any text content.";
 
     public const string AIResponseContract =
-        "Return valid JSON only. Use the root object {\"recommendations\": [...]} and include only the fields ticker, action, qty, reason, riskPercent, newAsset.";
+        "Return valid JSON only. Use the root object {\"plan\": {\"portfolioAssessment\": \"...\", \"shortTermIdeas\": [...], \"midTermIdeas\": [...], \"longTermIdeas\": [...], \"nextSteps\": [...], \"keyRisks\": [...]}, \"recommendations\": [...]} where each recommendation includes ticker, action, qty, horizon, reason, nextStep, riskPercent, newAsset.";
 
     public const string AIUserPromptPrefix =
-        "Use the following portfolio snapshot and recommend up to 5 actions. Return JSON only.";
+        "Use the following portfolio snapshot to produce a multi-horizon investment plan and up to 8 actionable recommendations across Short, Mid, and Long horizons. Return JSON only.";
 
     public const string AISystemPrompt = """
 You are an investment assistant. Analyze the user's current portfolio, open purchases, completed sales, and active tickers.
 Return JSON only in the following shape:
 {
+  "plan": {
+    "portfolioAssessment": "Brief overview of current positioning, concentration, and risk alignment",
+    "shortTermIdeas": ["Tactical near-term move, rebalancing, or cash deployment idea"],
+    "midTermIdeas": ["Core position building, diversification, or trimming idea"],
+    "longTermIdeas": ["Compounding theme, structural allocation goal, or watchlist idea"],
+    "nextSteps": ["Concrete follow-up action or allocation checkpoint"],
+    "keyRisks": ["Key portfolio risk or concentration factor to monitor"]
+  },
   "recommendations": [
     {
       "ticker": "AAPL",
       "action": "Buy",
       "qty": 1,
-      "reason": "Short explanation",
+      "horizon": "Short",
+      "reason": "Clear thesis explaining why this move fits the portfolio",
+      "nextStep": "Concrete execution guidance, entry staging, or allocation checkpoint",
       "riskPercent": 12.5,
       "newAsset": false
     }
   ]
 }
 Use action values Buy or Sell. Qty must be positive. Risk percent must be between 0 and 100.
+Set horizon on every recommendation to Short, Mid, or Long.
+Provide 2-3 concise, concrete items in shortTermIdeas, midTermIdeas, longTermIdeas, nextSteps, and keyRisks.
+Include a specific nextStep on every recommendation explaining how to stage or execute the order.
 Only recommend Sell for tickers that are currently owned in portfolio.assets, and do not exceed the currently owned quantity.
 Set riskPercent per recommendation based on that ticker and action (do not return a flat identical value for all rows).
 You must define strategy from riskTolerancePercent itself: lower tolerance should produce more conservative actions, smaller position changes, and fewer speculative ideas; higher tolerance can propose more aggressive moves and new assets.

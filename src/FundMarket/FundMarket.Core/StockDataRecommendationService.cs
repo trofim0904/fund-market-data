@@ -120,7 +120,8 @@ public class StockDataRecommendationService(IUnitOfWork unitOfWork, IAssetReader
         result.Add(new AssetRecommendation(asset.Ticker, Messages.DefaultAssetNotBoughtReason)
         {
             NewAsset = true,
-            RiskPercent = expectedPercent
+            RiskPercent = expectedPercent,
+            CurrentPrice = asset.CurrentPrice > decimal.Zero ? asset.CurrentPrice : null
         });
     }
     
@@ -133,6 +134,7 @@ public class StockDataRecommendationService(IUnitOfWork unitOfWork, IAssetReader
         {
             return;
         }
+        var currentPrice = assetSummary.CurrentPrice is > 0 ? assetSummary.CurrentPrice : null;
         var existing = result.FirstOrDefault(r => r.Ticker == assetSummary.Ticker);
         if (existing != null)
         {
@@ -144,7 +146,8 @@ public class StockDataRecommendationService(IUnitOfWork unitOfWork, IAssetReader
             result.Add(new AssetRecommendation(assetSummary.Ticker, reason, existing.Qty + 1, existing.Action)
             {
                 NewAsset = existing.NewAsset,
-                RiskPercent = existing.RiskPercent ?? expectedPercent
+                RiskPercent = existing.RiskPercent ?? expectedPercent,
+                CurrentPrice = existing.CurrentPrice ?? currentPrice
             });
         }
         else
@@ -154,7 +157,8 @@ public class StockDataRecommendationService(IUnitOfWork unitOfWork, IAssetReader
             {
                 RiskPercent = expectedPercent.HasValue && assetSummary.Percent.HasValue
                     ? expectedPercent.Value - assetSummary.Percent.Value
-                    : expectedPercent
+                    : expectedPercent,
+                CurrentPrice = currentPrice
             });
         }
     }

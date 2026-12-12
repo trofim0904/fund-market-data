@@ -18,6 +18,16 @@ public static class Constants
 
     public const string BuyAction = Core.Constants.BuyAction;
 
+    public const string SellAction = Core.Constants.SellAction;
+
+    public const string AllHorizonsFilter = Core.Constants.AllHorizonsFilter;
+
+    public const string ShortTermHorizon = Core.Constants.ShortTermHorizon;
+
+    public const string MidTermHorizon = Core.Constants.MidTermHorizon;
+
+    public const string LongTermHorizon = Core.Constants.LongTermHorizon;
+
     public const decimal MinRiskTolerancePercent = Core.Constants.MinRiskTolerancePercent;
 
     public const decimal MaxRiskTolerancePercent = Core.Constants.MaxRiskTolerancePercent;

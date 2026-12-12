@@ -60,6 +60,20 @@ public static class Messages
 
     public const string RecommendationsFailed = "Failed to generate recommendations.";
 
+    public const string AddToBuyLabel = "+ Buy";
+
+    public const string AddToSellLabel = "+ Sell";
+
+    public const string OrderAddedBadge = "✓ Added";
+
+    public const string ConfirmBuyOrderTitle = "Confirm Buy Order";
+
+    public const string ConfirmSellOrderTitle = "Confirm Sell Order";
+
+    public const string CannotSellUnaddedTicker = "This ticker is not in your Tickers list and cannot be sold.";
+
+    public const string AddTickerBeforeBuyRequired = "Enable 'Add ticker to Tickers' to record a Buy order for a new symbol.";
+
     public static string ConnectedToProvider(string provider, string model) =>
         $"Connected to {provider} ({model}).";
 
@@ -68,4 +82,16 @@ public static class Messages
 
     public static string AIRateLimitFallbackGenerated(int count) =>
         $"AI rate limit reached. Generated {count} default recommendation(s).";
+
+    public static string AddedOrderSummary(string action, decimal qty, string ticker, decimal price) =>
+        $"{action}: {qty:0.####} {ticker} @ {price:N2}";
+
+    public static string RecommendationOrderAdded(string action, decimal qty, string ticker, decimal price) =>
+        $"Recorded {action} order: {qty:0.####} {ticker} @ {price:N2}.";
+
+    public static string RecommendationOrderAddedWithTicker(string action, decimal qty, string ticker, decimal price) =>
+        $"Added ticker {ticker} and recorded {action} order: {qty:0.####} {ticker} @ {price:N2}.";
+
+    public static string AddTickerPrompt(string ticker) =>
+        $"Add '{ticker}' to Tickers before saving this Buy order";
 }

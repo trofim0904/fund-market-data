@@ -25,6 +25,16 @@
                                             MediumBrush="{StaticResource Brush.WarningTint}"
                                             HighBrush="{StaticResource Brush.ErrorTint}"
                                             NullBrush="Transparent" />
+    <converters:HorizonToBrushConverter x:Key="HorizonToForegroundConverter"
+                                        ShortBrush="{StaticResource Brush.Accent2}"
+                                        MidBrush="{StaticResource Brush.Warning}"
+                                        LongBrush="{StaticResource Brush.Accent1}"
+                                        DefaultBrush="{StaticResource Brush.TextSecondary}" />
+    <converters:HorizonToBrushConverter x:Key="HorizonToBackgroundConverter"
+                                        ShortBrush="{StaticResource Brush.Accent2Tint}"
+                                        MidBrush="{StaticResource Brush.WarningTint}"
+                                        LongBrush="{StaticResource Brush.Accent1Tint}"
+                                        DefaultBrush="Transparent" />
     <converters:AllocationPercentToBrushConverter x:Key="AllocationPercentToBrushConverter"
                                                   ExactBrush="{StaticResource Brush.Success}"
                                                   UnderBrush="{StaticResource Brush.Warning}"
@@ -382,6 +392,47 @@
     </Style>
 
     <Style x:Key="InlineDangerButton" TargetType="Button" BasedOn="{StaticResource DangerOutlineButton}">
+        <Setter Property="Height" Value="24" />
+        <Setter Property="FontSize" Value="11.5" />
+        <Setter Property="Padding" Value="9,0" />
+    </Style>
+
+    <!-- Success Outline Button -->
+    <Style x:Key="SuccessOutlineButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+        <Setter Property="Background" Value="{StaticResource Brush.SuccessTint}" />
+        <Setter Property="Foreground" Value="{StaticResource Brush.Success}" />
+        <Setter Property="BorderBrush" Value="{StaticResource Brush.Success}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="ButtonBorder"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="3">
+                        <ContentPresenter HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"
+                                          Margin="{TemplateBinding Padding}" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="ButtonBorder" Property="Background" Value="{StaticResource Brush.Success}" />
+                            <Setter Property="Foreground" Value="White" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.85" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.45" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="InlineSuccessButton" TargetType="Button" BasedOn="{StaticResource SuccessOutlineButton}">
         <Setter Property="Height" Value="24" />
         <Setter Property="FontSize" Value="11.5" />
         <Setter Property="Padding" Value="9,0" />

@@ -68,5 +68,7 @@
     <SolidColorBrush x:Key="Brush.SuccessTint" Color="{StaticResource Color.Success}" Opacity="0.18" />
     <SolidColorBrush x:Key="Brush.ErrorTint" Color="{StaticResource Color.Error}" Opacity="0.18" />
     <SolidColorBrush x:Key="Brush.WarningTint" Color="{StaticResource Color.Warning}" Opacity="0.18" />
+    <SolidColorBrush x:Key="Brush.Accent1Tint" Color="{StaticResource Color.Accent1}" Opacity="0.18" />
+    <SolidColorBrush x:Key="Brush.Accent2Tint" Color="{StaticResource Color.Accent2}" Opacity="0.18" />
 
 </ResourceDictionary>
