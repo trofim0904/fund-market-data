@@ -6,6 +6,14 @@ public static class Constants
 
     public const string SellAction = "Sell";
 
+    public const string AllHorizonsFilter = "All";
+
+    public const string ShortTermHorizon = "Short";
+
+    public const string MidTermHorizon = "Mid";
+
+    public const string LongTermHorizon = "Long";
+
     public const string DefaultAIModel = "gpt-4o-mini";
 
     public const decimal DefaultRiskTolerancePercent = 10m;
@@ -50,7 +58,7 @@ public static class Constants
 
     public const string AnthropicApiVersion = "2023-06-01";
 
-    public const int AnthropicMaxTokens = 2048;
+    public const int AnthropicMaxTokens = 4096;
 
     public const int AnthropicTestMaxTokens = 32;
 

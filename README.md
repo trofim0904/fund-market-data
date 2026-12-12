@@ -7,19 +7,23 @@
 ---
 
 ## Solution Structure  
-The solution (`src/FundMarket/FundMarket.sln`) is organized into five layered projects:
+The solution (`src/FundMarket/FundMarket.sln`) is organized into seven layered projects:
 
 1. **`FundMarket.Desktop`**
    - WPF desktop UI using MVVM (`CommunityToolkit.Mvvm`) and dependency injection.
-   - Manages Tickers, Purchases, Sales, Totals, AI Setup, and Recommendations.
+   - Manages Tickers, Purchases, Sales, Totals, AI Setup, and Recommendations (including multi-horizon AI investment plans and quick-order confirmation dialogs).
 2. **`FundMarket.Core`**
-   - Business logic for portfolio calculations, CSV export, target-allocation recommendations, and AI-backed recommendations (OpenAI, Gemini, Anthropic).
+   - Business logic for portfolio calculations, CSV export, target-allocation recommendations, multi-horizon AI recommendations (OpenAI, Gemini, Anthropic), and recommendation-to-order creation (`RecommendationOrderService`).
 3. **`FundMarket.Database`**
    - EF Core + SQLite (`StockMarket.db`) data access layer with Unit of Work, Repository pattern, and automatic schema initialization.
 4. **`FundMarket.Reader`**
-   - External market quote reader (`FinnhubStockReader`) backed by the Finnhub API.
+   - External market quote reader (`FinnhubStockReader`) backed by the Finnhub API and decorated by `CachedAssetReader` for thread-safe in-memory TTL price caching (`FinnhubPriceCacheTtlSeconds`, default `180`, `0` disables caching).
 5. **`FundMarket.ConsoleApp`**
    - Lightweight console harness for local testing and debugging.
+6. **`FundMarket.Core.Tests`**
+   - xUnit test suite covering multi-horizon AI recommendation parsing/fallbacks, default recommendation pricing, and recommendation-to-order creation.
+7. **`FundMarket.Reader.Tests`**
+   - xUnit test suite covering the in-memory price cache (`CachedAssetReader`) and TTL settings.
 
 ---
 
@@ -37,7 +41,18 @@ The WPF desktop app supports AI-backed portfolio recommendations across multiple
   - **Test Model** connection check (without overwriting unsaved settings) and **Save AI Settings**
 - **Recommendation Type** selector (`Default` vs `AI`) on the **Recommendations** tab
 - **AI** recommendation mode using the active tickers, current prices, purchases, sales, and portfolio summary, with automatic fallback to default recommendations when rate-limited (HTTP 429)
-- Recommendation columns for **New**, **Action** (`Buy`/`Sell`), **Name**, **Qty**, **Risk %**, and **Reason**
+- **AI Multi-Horizon Investment Plan** collapsible panel showing **Portfolio Assessment**, **Short-Term Ideas**, **Mid-Term Ideas**, **Long-Term Ideas**, **Actionable Next Steps**, and **Key Risks to Monitor**
+- **Horizon Filtering & Totals**: segmented horizon filter (`All`, `Short`, `Mid`, `Long`), text search across ticker/action/reason/horizon/next step, and live `EST. BUY` / `EST. SELL` order value summaries
+- Recommendation columns for **Action** (`Buy`/`Sell`), **Tag** (`NEW`/`EXISTING`), **Horizon** (`Short`/`Mid`/`Long`), **Ticker**, **Qty**, **Price**, **Est. Total**, **Risk %**, **Rationale & Next Step**, and **Order** (`+ Buy` / `+ Sell` / `✓ Added`)
+- **One-Click Order Creation**: clicking **+ Buy** or **+ Sell** on any recommendation opens an editable confirmation dialog (quantity, unit price, date, and optional automatic ticker creation for new Buy symbols), saves the order to SQLite, and refreshes **Purchases**, **Sales**, and **Tickers** views immediately
+
+### Running Tests
+
+Run all unit tests across the solution (no live Finnhub or AI API calls required):
+
+```powershell
+dotnet test src/FundMarket/FundMarket.sln
+```
 
 ### Local settings storage
 

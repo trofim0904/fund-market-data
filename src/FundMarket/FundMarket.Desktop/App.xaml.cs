@@ -35,6 +35,8 @@ public partial class App
         services.AddScoped<IAIProviderClient, AnthropicAIProviderClient>();
         services.AddScoped<IAIProviderFactory, AIProviderFactory>();
         services.AddScoped<IAIRecommendationService, AIRecommendationService>();
+        services.AddScoped<IRecommendationOrderService, RecommendationOrderService>();
+        services.AddSingleton<IRecommendationOrderDialogService, RecommendationOrderDialogService>();
         services.AddSingleton<TickerCsvExporter>();
         services.AddSingleton(_ => new FinnhubStockReader(Environment.GetEnvironmentVariable(Constants.FinnhubApiKeyEnvVar)));
         services.AddSingleton(sp => new CachedAssetReader(sp.GetRequiredService<FinnhubStockReader>(),

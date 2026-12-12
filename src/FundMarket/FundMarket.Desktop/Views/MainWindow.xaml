@@ -2215,6 +2215,7 @@
             <Grid DataContext="{Binding RecommendationsViewModel}">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
@@ -2272,12 +2273,279 @@
                             <Button Grid.Row="1" Grid.Column="4"
                                     Content="Recommend Assets"
                                     Command="{Binding RecommendAssetsCommand}" />
+
+                            <StackPanel Grid.Row="1" Grid.Column="5"
+                                        Orientation="Horizontal"
+                                        HorizontalAlignment="Right"
+                                        VerticalAlignment="Center">
+                                <Border Style="{StaticResource PillBadge}"
+                                        Background="{StaticResource Brush.SuccessTint}"
+                                        BorderBrush="{StaticResource Brush.Success}"
+                                        Margin="0,0,8,0"
+                                        Visibility="{Binding HasEstimatedBuyValue, Converter={StaticResource BoolToVisibility}}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="EST. BUY "
+                                                   FontSize="10"
+                                                   FontWeight="Bold"
+                                                   Foreground="{StaticResource Brush.TextSecondary}"
+                                                   VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding TotalEstimatedBuyValue, StringFormat={}{0:N2}}"
+                                                   FontFamily="Consolas"
+                                                   FontSize="12"
+                                                   FontWeight="Bold"
+                                                   Foreground="{StaticResource Brush.Success}"
+                                                   VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource PillBadge}"
+                                        Background="{StaticResource Brush.ErrorTint}"
+                                        BorderBrush="{StaticResource Brush.Error}"
+                                        Visibility="{Binding HasEstimatedSellValue, Converter={StaticResource BoolToVisibility}}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="EST. SELL "
+                                                   FontSize="10"
+                                                   FontWeight="Bold"
+                                                   Foreground="{StaticResource Brush.TextSecondary}"
+                                                   VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding TotalEstimatedSellValue, StringFormat={}{0:N2}}"
+                                                   FontFamily="Consolas"
+                                                   FontSize="12"
+                                                   FontWeight="Bold"
+                                                   Foreground="{StaticResource Brush.Error}"
+                                                   VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
                         </Grid>
                     </Grid>
                 </Border>
 
-                <!-- Panel 2: Recommendations Listing -->
-                <Border Grid.Row="1" Style="{StaticResource MarketPanel}">
+                <!-- Panel 2: Collapsible AI Multi-Horizon Investment Plan -->
+                <Border Grid.Row="1"
+                        Style="{StaticResource MarketPanel}"
+                        Margin="0,0,0,10"
+                        Visibility="{Binding HasInvestmentPlan, Converter={StaticResource BoolToVisibility}}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+                        <Border Grid.Row="0" Style="{StaticResource PanelHeaderBand}">
+                            <Grid>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Border Style="{StaticResource PillBadge}"
+                                            Background="{StaticResource Brush.PrimaryTint}"
+                                            BorderBrush="{StaticResource Brush.Primary}"
+                                            Margin="0,0,10,0">
+                                        <TextBlock Text="AI PLAN"
+                                                   FontSize="10"
+                                                   FontWeight="Bold"
+                                                   Foreground="{StaticResource Brush.Text}" />
+                                    </Border>
+                                    <TextBlock Text="AI MULTI-HORIZON INVESTMENT PLAN" Style="{StaticResource SectionTitle}" />
+                                </StackPanel>
+                                <Button HorizontalAlignment="Right"
+                                        Content="{Binding PlanToggleLabel}"
+                                        Style="{StaticResource InlineSecondaryButton}"
+                                        Command="{Binding TogglePlanExpandedCommand}" />
+                            </Grid>
+                        </Border>
+
+                        <ScrollViewer Grid.Row="1"
+                                      MaxHeight="250"
+                                      VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Disabled"
+                                      Visibility="{Binding IsPlanExpanded, Converter={StaticResource BoolToVisibility}}">
+                            <StackPanel Margin="12,10">
+                                <!-- Portfolio Assessment -->
+                                <Border Background="{StaticResource Brush.SurfaceSubtle}"
+                                        BorderBrush="{StaticResource Brush.Border}"
+                                        BorderThickness="1"
+                                        CornerRadius="3"
+                                        Padding="10,8"
+                                        Margin="0,0,0,10"
+                                        Visibility="{Binding InvestmentPlan.PortfolioAssessment, Converter={StaticResource StringNotEmptyToVisibility}}">
+                                    <StackPanel>
+                                        <TextBlock Text="PORTFOLIO ASSESSMENT" Style="{StaticResource KpiLabel}" Margin="0,0,0,4" />
+                                        <TextBlock Text="{Binding InvestmentPlan.PortfolioAssessment}"
+                                                   TextWrapping="Wrap"
+                                                   FontSize="12.5"
+                                                   Foreground="{StaticResource Brush.Text}" />
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Short / Mid / Long Horizon Ideas -->
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <!-- Short-Term Ideas -->
+                                    <Border Grid.Column="0"
+                                            Background="{StaticResource Brush.InputBackground}"
+                                            BorderBrush="{StaticResource Brush.SurfaceLight}"
+                                            BorderThickness="1"
+                                            CornerRadius="3">
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="2" />
+                                                <RowDefinition Height="*" />
+                                            </Grid.RowDefinitions>
+                                            <Border Grid.Row="0" Background="{StaticResource Brush.Accent2}" />
+                                            <StackPanel Grid.Row="1" Margin="10,8">
+                                                <TextBlock Text="SHORT-TERM IDEAS" Style="{StaticResource KpiLabel}" Foreground="{StaticResource Brush.Accent2}" Margin="0,0,0,6" />
+                                                <ItemsControl ItemsSource="{Binding InvestmentPlan.ShortTermIdeas}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Grid Margin="0,0,0,4">
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="12" />
+                                                                    <ColumnDefinition Width="*" />
+                                                                </Grid.ColumnDefinitions>
+                                                                <TextBlock Grid.Column="0" Text="•" FontWeight="Bold" Foreground="{StaticResource Brush.Accent2}" />
+                                                                <TextBlock Grid.Column="1" Text="{Binding}" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource Brush.Text}" />
+                                                            </Grid>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+
+                                    <!-- Mid-Term Ideas -->
+                                    <Border Grid.Column="2"
+                                            Background="{StaticResource Brush.InputBackground}"
+                                            BorderBrush="{StaticResource Brush.SurfaceLight}"
+                                            BorderThickness="1"
+                                            CornerRadius="3">
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="2" />
+                                                <RowDefinition Height="*" />
+                                            </Grid.RowDefinitions>
+                                            <Border Grid.Row="0" Background="{StaticResource Brush.Warning}" />
+                                            <StackPanel Grid.Row="1" Margin="10,8">
+                                                <TextBlock Text="MID-TERM IDEAS" Style="{StaticResource KpiLabel}" Foreground="{StaticResource Brush.Warning}" Margin="0,0,0,6" />
+                                                <ItemsControl ItemsSource="{Binding InvestmentPlan.MidTermIdeas}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Grid Margin="0,0,0,4">
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="12" />
+                                                                    <ColumnDefinition Width="*" />
+                                                                </Grid.ColumnDefinitions>
+                                                                <TextBlock Grid.Column="0" Text="•" FontWeight="Bold" Foreground="{StaticResource Brush.Warning}" />
+                                                                <TextBlock Grid.Column="1" Text="{Binding}" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource Brush.Text}" />
+                                                            </Grid>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+
+                                    <!-- Long-Term Ideas -->
+                                    <Border Grid.Column="4"
+                                            Background="{StaticResource Brush.InputBackground}"
+                                            BorderBrush="{StaticResource Brush.SurfaceLight}"
+                                            BorderThickness="1"
+                                            CornerRadius="3">
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="2" />
+                                                <RowDefinition Height="*" />
+                                            </Grid.RowDefinitions>
+                                            <Border Grid.Row="0" Background="{StaticResource Brush.Accent1}" />
+                                            <StackPanel Grid.Row="1" Margin="10,8">
+                                                <TextBlock Text="LONG-TERM IDEAS" Style="{StaticResource KpiLabel}" Foreground="{StaticResource Brush.Accent1}" Margin="0,0,0,6" />
+                                                <ItemsControl ItemsSource="{Binding InvestmentPlan.LongTermIdeas}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Grid Margin="0,0,0,4">
+                                                                <Grid.ColumnDefinitions>
+                                                                    <ColumnDefinition Width="12" />
+                                                                    <ColumnDefinition Width="*" />
+                                                                </Grid.ColumnDefinitions>
+                                                                <TextBlock Grid.Column="0" Text="•" FontWeight="Bold" Foreground="{StaticResource Brush.Accent1}" />
+                                                                <TextBlock Grid.Column="1" Text="{Binding}" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource Brush.Text}" />
+                                                            </Grid>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </Grid>
+
+                                <!-- Next Steps & Key Risks -->
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <Border Grid.Column="0"
+                                            Background="{StaticResource Brush.SurfaceSubtle}"
+                                            BorderBrush="{StaticResource Brush.Border}"
+                                            BorderThickness="1"
+                                            CornerRadius="3"
+                                            Padding="10,8">
+                                        <StackPanel>
+                                            <TextBlock Text="ACTIONABLE NEXT STEPS" Style="{StaticResource KpiLabel}" Foreground="{StaticResource Brush.Success}" Margin="0,0,0,6" />
+                                            <ItemsControl ItemsSource="{Binding InvestmentPlan.NextSteps}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Grid Margin="0,0,0,4">
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="14" />
+                                                                <ColumnDefinition Width="*" />
+                                                            </Grid.ColumnDefinitions>
+                                                            <TextBlock Grid.Column="0" Text="→" FontWeight="Bold" Foreground="{StaticResource Brush.Success}" />
+                                                            <TextBlock Grid.Column="1" Text="{Binding}" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource Brush.Text}" />
+                                                        </Grid>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border Grid.Column="2"
+                                            Background="{StaticResource Brush.SurfaceSubtle}"
+                                            BorderBrush="{StaticResource Brush.Border}"
+                                            BorderThickness="1"
+                                            CornerRadius="3"
+                                            Padding="10,8">
+                                        <StackPanel>
+                                            <TextBlock Text="KEY RISKS TO MONITOR" Style="{StaticResource KpiLabel}" Foreground="{StaticResource Brush.Error}" Margin="0,0,0,6" />
+                                            <ItemsControl ItemsSource="{Binding InvestmentPlan.KeyRisks}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Grid Margin="0,0,0,4">
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="14" />
+                                                                <ColumnDefinition Width="*" />
+                                                            </Grid.ColumnDefinitions>
+                                                            <TextBlock Grid.Column="0" Text="!" FontWeight="Bold" Foreground="{StaticResource Brush.Error}" />
+                                                            <TextBlock Grid.Column="1" Text="{Binding}" TextWrapping="Wrap" FontSize="12" Foreground="{StaticResource Brush.Text}" />
+                                                        </Grid>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </Border>
+                                </Grid>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
+                </Border>
+
+                <!-- Panel 3: Recommendations Listing -->
+                <Border Grid.Row="2" Style="{StaticResource MarketPanel}">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
@@ -2294,13 +2562,42 @@
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                                     <TextBlock Text="RECOMMENDATIONS" Style="{StaticResource SectionTitle}" Margin="0,0,8,0" />
-                                    <Border Style="{StaticResource CountBadge}">
+                                    <Border Style="{StaticResource CountBadge}" Margin="0,0,12,0">
                                         <TextBlock Text="{Binding Recommendations.Count}"
                                                    FontFamily="Consolas"
                                                    FontSize="11"
                                                    FontWeight="Bold"
                                                    Foreground="{StaticResource Brush.Text}" />
                                     </Border>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <RadioButton Content="All"
+                                                     GroupName="HorizonFilter"
+                                                     Style="{StaticResource SegmentTabButton}"
+                                                     IsChecked="{Binding IsHorizonAllSelected, Mode=OneWay}"
+                                                     Command="{Binding SelectHorizonFilterCommand}"
+                                                     CommandParameter="All"
+                                                     Margin="0,0,4,0" />
+                                        <RadioButton Content="Short"
+                                                     GroupName="HorizonFilter"
+                                                     Style="{StaticResource SegmentTabButton}"
+                                                     IsChecked="{Binding IsHorizonShortSelected, Mode=OneWay}"
+                                                     Command="{Binding SelectHorizonFilterCommand}"
+                                                     CommandParameter="Short"
+                                                     Margin="0,0,4,0" />
+                                        <RadioButton Content="Mid"
+                                                     GroupName="HorizonFilter"
+                                                     Style="{StaticResource SegmentTabButton}"
+                                                     IsChecked="{Binding IsHorizonMidSelected, Mode=OneWay}"
+                                                     Command="{Binding SelectHorizonFilterCommand}"
+                                                     CommandParameter="Mid"
+                                                     Margin="0,0,4,0" />
+                                        <RadioButton Content="Long"
+                                                     GroupName="HorizonFilter"
+                                                     Style="{StaticResource SegmentTabButton}"
+                                                     IsChecked="{Binding IsHorizonLongSelected, Mode=OneWay}"
+                                                     Command="{Binding SelectHorizonFilterCommand}"
+                                                     CommandParameter="Long" />
+                                    </StackPanel>
                                 </StackPanel>
                                 <Grid Grid.Column="2" Width="240">
                                     <TextBox Tag="Filter by ticker, action, reason..."
@@ -2326,7 +2623,7 @@
                                   CanUserAddRows="False">
                             <DataGrid.Columns>
                                 <!-- Action Badge -->
-                                <DataGridTemplateColumn Header="ACTION" Width="88">
+                                <DataGridTemplateColumn Header="ACTION" Width="80">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <Border Style="{StaticResource PillBadge}"
@@ -2342,7 +2639,7 @@
                                 </DataGridTemplateColumn>
 
                                 <!-- New Asset Tag Badge -->
-                                <DataGridTemplateColumn Header="TAG" Width="92">
+                                <DataGridTemplateColumn Header="TAG" Width="86">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <Border>
@@ -2377,23 +2674,59 @@
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
 
+                                <!-- Horizon Pill -->
+                                <DataGridTemplateColumn Header="HORIZON" Width="86">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Border Style="{StaticResource PillBadge}"
+                                                    Background="{Binding Horizon, Converter={StaticResource HorizonToBackgroundConverter}}"
+                                                    BorderBrush="{Binding Horizon, Converter={StaticResource HorizonToForegroundConverter}}">
+                                                <TextBlock FontSize="10.5"
+                                                           FontWeight="Bold"
+                                                           Foreground="{Binding Horizon, Converter={StaticResource HorizonToForegroundConverter}}"
+                                                           Text="{Binding Horizon, TargetNullValue=—}" />
+                                            </Border>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
                                 <!-- Ticker -->
                                 <DataGridTextColumn Header="TICKER"
                                                     Binding="{Binding Ticker}"
                                                     ElementStyle="{StaticResource TickerSymbolCellText}"
-                                                    Width="100" />
+                                                    Width="86" />
 
                                 <!-- Qty -->
                                 <DataGridTextColumn Header="QTY"
                                                     Binding="{Binding Qty, StringFormat={}{0:0.####}}"
                                                     HeaderStyle="{StaticResource RightAlignedColumnHeader}"
                                                     ElementStyle="{StaticResource MonoNumericCellText}"
-                                                    Width="80" />
+                                                    Width="68" />
+
+                                <!-- Current Price -->
+                                <DataGridTextColumn Header="PRICE"
+                                                    Binding="{Binding CurrentPrice, StringFormat={}{0:N2}, TargetNullValue=—}"
+                                                    HeaderStyle="{StaticResource RightAlignedColumnHeader}"
+                                                    ElementStyle="{StaticResource MonoNumericMutedCellText}"
+                                                    Width="84" />
+
+                                <!-- Estimated Order Total -->
+                                <DataGridTextColumn Header="EST. TOTAL"
+                                                    Binding="{Binding EstimatedTotal, StringFormat={}{0:N2}, TargetNullValue=—}"
+                                                    HeaderStyle="{StaticResource RightAlignedColumnHeader}"
+                                                    Width="96">
+                                    <DataGridTextColumn.ElementStyle>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource MonoNumericCellText}">
+                                            <Setter Property="FontWeight" Value="SemiBold" />
+                                            <Setter Property="Foreground" Value="{Binding Action, Converter={StaticResource ActionToForegroundConverter}}" />
+                                        </Style>
+                                    </DataGridTextColumn.ElementStyle>
+                                </DataGridTextColumn>
 
                                 <!-- Risk % Pill -->
                                 <DataGridTemplateColumn Header="RISK %"
                                                         HeaderStyle="{StaticResource RightAlignedColumnHeader}"
-                                                        Width="102">
+                                                        Width="92">
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <Border Style="{StaticResource PillBadge}"
@@ -2410,19 +2743,62 @@
                                     </DataGridTemplateColumn.CellTemplate>
                                 </DataGridTemplateColumn>
 
-                                <!-- Reason -->
-                                <DataGridTextColumn Header="REASON"
-                                                    Binding="{Binding Reason}"
-                                                    Width="*">
-                                    <DataGridTextColumn.ElementStyle>
-                                        <Style TargetType="TextBlock">
-                                            <Setter Property="TextWrapping" Value="Wrap" />
-                                            <Setter Property="VerticalAlignment" Value="Center" />
-                                            <Setter Property="Foreground" Value="{StaticResource Brush.Text}" />
-                                            <Setter Property="Margin" Value="0,2" />
-                                        </Style>
-                                    </DataGridTextColumn.ElementStyle>
-                                </DataGridTextColumn>
+                                <!-- Rationale & Next Step -->
+                                <DataGridTemplateColumn Header="RATIONALE &amp; NEXT STEP"
+                                                        Width="*"
+                                                        MinWidth="220">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Margin="0,3">
+                                                <TextBlock Text="{Binding Reason}"
+                                                           TextWrapping="Wrap"
+                                                           Foreground="{StaticResource Brush.Text}" />
+                                                <TextBlock Text="{Binding NextStep, StringFormat=Next: {0}}"
+                                                           TextWrapping="Wrap"
+                                                           FontSize="11"
+                                                           Foreground="{StaticResource Brush.TextSecondary}"
+                                                           Margin="0,3,0,0"
+                                                           Visibility="{Binding NextStep, Converter={StaticResource StringNotEmptyToVisibility}}" />
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+
+                                <!-- Quick Add to Buy / Sell Action -->
+                                <DataGridTemplateColumn Header="ORDER"
+                                                        HeaderStyle="{StaticResource RightAlignedColumnHeader}"
+                                                        Width="104">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                                <Grid Visibility="{Binding CanAddOrder, Converter={StaticResource BoolToVisibility}}">
+                                                    <!-- ReSharper disable once Xaml.BindingWithContextNotResolved -->
+                                                    <Button Content="+ Buy"
+                                                            Style="{StaticResource InlineSuccessButton}"
+                                                            Visibility="{Binding IsBuyAction, Converter={StaticResource BoolToVisibility}}"
+                                                            Command="{Binding DataContext.AddRecommendationToOrderCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                            CommandParameter="{Binding}" />
+                                                    <!-- ReSharper disable once Xaml.BindingWithContextNotResolved -->
+                                                    <Button Content="+ Sell"
+                                                            Style="{StaticResource InlineDangerButton}"
+                                                            Visibility="{Binding IsSellAction, Converter={StaticResource BoolToVisibility}}"
+                                                            Command="{Binding DataContext.AddRecommendationToOrderCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                                            CommandParameter="{Binding}" />
+                                                </Grid>
+                                                <Border Style="{StaticResource PillBadge}"
+                                                        Background="{StaticResource Brush.SuccessTint}"
+                                                        BorderBrush="{StaticResource Brush.Success}"
+                                                        Visibility="{Binding IsOrderAdded, Converter={StaticResource BoolToVisibility}}"
+                                                        ToolTip="{Binding AddedOrderSummary}">
+                                                    <TextBlock Text="✓ Added"
+                                                               FontSize="10.5"
+                                                               FontWeight="Bold"
+                                                               Foreground="{StaticResource Brush.Success}" />
+                                                </Border>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
                             </DataGrid.Columns>
                         </DataGrid>
                     </Grid>
